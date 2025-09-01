@@ -5,9 +5,8 @@ import Live from "./pages/Live";
 import Photo from "./pages/Photo";
 import Rank from "./pages/Rank";
 import Mypage from "./pages/Mypage";
-
-
-import PhotoResultPage from "./pages/PhotoResult";
+import Report from "./pages/Report"; 
+import Chatbot from "./pages/Chatbot";
 
 export default function App() {
     return (
@@ -16,9 +15,8 @@ export default function App() {
                 <Route path="/" element={<Home />} />
                 <Route path="/live" element={<Live />} />
                 <Route path="/photo" element={<Photo />} />
-
-               
-                <Route path="/photo/result" element={<PhotoResultPage />} />
+                 <Route path="/report" element={<Report />} /> 
+                 <Route path="/chatbot" element={<Chatbot />} /> 
 
                 <Route path="/rank" element={<Rank />} />
                 <Route path="/mypage" element={<Mypage />} />
