@@ -1,0 +1,106 @@
+﻿/* ✅ [수정] 전체 페이지 컨테이너를 웹 형식으로 변경 */
+.mypage-container {
+    width: 100%;
+    max-width: 960px; /* 표준 웹 콘텐츠 너비 */
+    margin: 40px auto; /* 위아래 여백 및 가로 중앙 정렬 */
+    padding: 20px;
+    font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+    background-color: #ffffff;
+}
+
+/* 페이지 제목 */
+.mypage-header {
+    padding-bottom: 20px;
+    border-bottom: 2px solid #333; /* 제목 아래에 굵은 선 추가 */
+    margin-bottom: 40px;
+}
+
+    .mypage-header h1 {
+        font-size: 32px; /* 제목 폰트 크기 키움 */
+        font-weight: bold;
+        margin: 0;
+    }
+
+/* ✅ [수정] 프로필 섹션을 가로 배치 (아바타 + 정보) */
+.profile-section {
+    display: flex; /* 가로 배치를 위해 flex 사용 */
+    align-items: center; /* 세로 중앙 정렬 */
+    padding: 30px;
+    background-color: #f8f9fa; /* 프로필 영역에 부드러운 배경색 추가 */
+    border-radius: 12px;
+    margin-bottom: 50px;
+}
+
+.avatar-wrapper {
+    position: relative;
+    margin-right: 24px; /* 아바타와 정보 사이 간격 */
+}
+
+.avatar {
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    background-color: #eef5ff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #007bff;
+}
+
+.edit-button {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 32px;
+    height: 32px;
+    background-color: #007bff;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border: 2px solid white;
+    cursor: pointer;
+}
+
+.user-info {
+
+}
+
+.user-name {
+    font-size: 24px;
+    font-weight: bold;
+    margin: 0 0 8px 0;
+}
+
+.user-email {
+    font-size: 16px;
+    color: #888;
+    margin: 0;
+}
+
+.menu-section ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    border: 1px solid #e9ecef; 
+    border-radius: 8px;
+}
+
+.menu-section li:not(:last-child) {
+    border-bottom: 1px solid #e9ecef; 
+}
+
+.menu-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 24px; 
+    text-decoration: none;
+    color: #333;
+    font-size: 17px; 
+    transition: background-color 0.2s ease-in-out;
+}
+
+    .menu-item:hover {
+        background-color: #f8f9fa;
+    }
