@@ -32,22 +32,29 @@ const StyledLink = styled(NavLink)`
   color: black;
   font-weight: 600;
 
+  /* NavLink가 활성화되면 자동으로 active 클래스가 추가됩니다. */
   &.active {
     border-bottom: 2px solid black;
   }
 `;
 
 export default function NavBar() {
-  const navigate = useNavigate();
-  return (
-    <Header>
-      <LogoButton onClick={() => navigate("/")}>로고</LogoButton>
-      <Nav>
-        <StyledLink to="/live">실시간 자세교정</StyledLink>
-        <StyledLink to="/photo">사진 분석</StyledLink>
-        <StyledLink to="/rank">업적</StyledLink>
-        <StyledLink to="/mypage">마이페이지</StyledLink>
-      </Nav>
-    </Header>
-  );
+    const navigate = useNavigate();
+    return (
+        <Header>
+            <LogoButton onClick={() => navigate("/")}>로고</LogoButton>
+            <Nav>
+                <StyledLink to="/live">실시간 자세교정</StyledLink>
+                <StyledLink to="/photo">사진 분석</StyledLink>
+
+                {/* 수정된 부분. */}
+                <StyledLink to="/report">리포트</StyledLink>
+                <StyledLink to="/chatbot">챗봇</StyledLink>
+                {/* 수정된 부분. */}
+
+                <StyledLink to="/rank">업적</StyledLink>
+                <StyledLink to="/mypage">마이페이지</StyledLink>
+            </Nav>
+        </Header>
+    );
 }
