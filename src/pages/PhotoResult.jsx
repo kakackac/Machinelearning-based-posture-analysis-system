@@ -10,7 +10,7 @@ const mockAnalysisData = {
     'side-sitting': { title: "측면 앉은 자세", issues: ["등 굽음: 허리를 등받이에 붙이는 습관 필요"], score: 70, summary: "허리가 약간 굽어있습니다. 의식적으로 허리를 펴고 등받이에 기대는 것이 좋습니다." },
 };
 
-export default function PhotoResultPage() {
+export default function PhotoResult() {
     const location = useLocation();
     const navigate = useNavigate();
   
