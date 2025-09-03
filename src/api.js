@@ -8,3 +8,10 @@ export const createUser = (payload) =>
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload)
   }).then(r => r.json());
+
+  export const predictPosture = (keypoints) =>
+  fetch(`${BASE}/predict`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ keypoints }),
+  }).then((r) => r.json());
