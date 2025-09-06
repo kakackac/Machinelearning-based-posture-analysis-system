@@ -82,8 +82,6 @@ export default function Live() {
   useEffect(() => {
     const startWebcam = async () => {
       try {
-        console.log("Requesting webcam access...");
-
         const stream = await navigator.mediaDevices.getUserMedia({
           video: {
             width: { ideal: 640 },
@@ -91,38 +89,14 @@ export default function Live() {
             facingMode: "user",
           },
         });
-        console.log("Webcam stream obtained:", stream);
 
         if (videoRef.current) {
           videoRef.current.srcObject = stream;
-          console.log("Stream assigned to video element");
-
-          videoRef.current.onloadedmetadata = () => {
-            console.log("Video metadata loaded:", {
-              width: videoRef.current.videoWidth,
-              height: videoRef.current.videoHeight,
-              readyState: videoRef.current.readyState,
-            });
-          };
-
-          videoRef.current.onloadeddata = () => {
-            console.log("Video data loaded");
-          };
 
           videoRef.current.oncanplay = () => {
-            console.log("Video can play");
-            videoRef.current
-              .play()
-              .then(() => {
-                console.log("Video playing successfully");
-              })
-              .catch((err) => {
-                console.error("Video play failed:", err);
-              });
-          };
-
-          videoRef.current.onplaying = () => {
-            console.log("Video is now playing");
+            videoRef.current.play().catch((err) => {
+              console.error("Video play failed:", err);
+            });
           };
         }
       } catch (err) {
