@@ -1,37 +1,185 @@
-﻿.live-container {
-    max-width: 960px;
-    margin: 40px auto;
-    padding: 20px;
-    text-align: center;
-    font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+.live-container {
+  max-width: 960px;
+  margin: 40px auto;
+  padding: 20px;
+  text-align: center;
+  font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
 }
 
-    .live-container h1 {
-        font-size: 28px;
-        font-weight: bold;
-        margin-bottom: 30px;
-    }
+.live-container h1 {
+  font-size: 28px;
+  font-weight: bold;
+  margin-bottom: 30px;
+  color: #333;
+}
 
+.live-container.error {
+  color: #e74c3c;
+  font-size: 18px;
+  padding: 40px;
+}
 
-.placeholder-image {
-    display: block;
-    max-width: 100%;
+.video-container {
+  position: relative;
+  display: inline-block;
+  margin-bottom: 30px;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+}
+
+.video-canvas {
+  display: block;
+  width: 640px;
+  height: 480px;
+  max-width: 100%;
+  border-radius: 16px;
+}
+
+.prediction-container {
+  background: #f8f9fa;
+  border-radius: 16px;
+  padding: 25px;
+  margin-top: 20px;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+}
+
+.prediction-container h3 {
+  font-size: 22px;
+  font-weight: bold;
+  margin-bottom: 20px;
+  color: #2c3e50;
+}
+
+.prediction-result {
+  background: white;
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 20px;
+  text-align: left;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+}
+
+.prediction-result p {
+  margin: 10px 0;
+  font-size: 16px;
+}
+
+.prediction-result strong {
+  color: #34495e;
+}
+
+.probabilities {
+  text-align: left;
+}
+
+.probabilities h4 {
+  font-size: 18px;
+  margin-bottom: 15px;
+  color: #2c3e50;
+}
+
+.probability-item {
+  margin-bottom: 12px;
+}
+
+.probability-item span {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 14px;
+  color: #555;
+}
+
+.probability-bar {
+  width: 100%;
+  height: 8px;
+  background-color: #ecf0f1;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.probability-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #3498db, #2ecc71);
+  border-radius: 4px;
+  transition: width 0.3s ease;
+}
+
+.recording-controls {
+  position: absolute;
+  bottom: 15px;
+  right: 15px;
+  z-index: 10;
+}
+
+.record-button {
+  padding: 10px 16px;
+  border: none;
+  border-radius: 25px;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+}
+
+.record-button.start {
+  background: linear-gradient(45deg, #e74c3c, #c0392b);
+  color: white;
+}
+
+.record-button.start:hover {
+  background: linear-gradient(45deg, #c0392b, #a93226);
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+}
+
+.record-button.stop {
+  background: linear-gradient(45deg, #34495e, #2c3e50);
+  color: white;
+  animation: pulse 2s infinite;
+}
+
+.record-button.stop:hover {
+  background: linear-gradient(45deg, #2c3e50, #1a252f);
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+}
+
+@keyframes pulse {
+  0% {
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+  }
+  50% {
+    box-shadow: 0 3px 10px rgba(231, 76, 60, 0.4);
+  }
+  100% {
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+  }
+}
+
+@media (max-width: 768px) {
+  .live-container {
+    padding: 15px;
+    margin: 20px auto;
+  }
+
+  .video-canvas {
+    width: 100%;
     height: auto;
-    margin: 0 auto; 
-    border-radius: 16px;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
-}
+  }
 
+  .prediction-container {
+    padding: 20px;
+  }
 
-.placeholder-text {
-    margin-top: 20px;
-    font-size: 18px;
-    font-weight: bold;
-    color: #555;
-}
+  .recording-controls {
+    bottom: 10px;
+    right: 10px;
+  }
 
-.page-description {
-    margin-top: 30px;
-    font-size: 16px;
-    color: #888;
+  .record-button {
+    padding: 8px 12px;
+    font-size: 12px;
+  }
 }
