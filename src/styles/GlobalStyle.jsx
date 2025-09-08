@@ -103,6 +103,7 @@ footer, header, hgroup, menu, nav, section {
 }
 body {
 	line-height: 1;
+	background-color: var(--color-background);
 }
 ol, ul {
 	list-style: none;

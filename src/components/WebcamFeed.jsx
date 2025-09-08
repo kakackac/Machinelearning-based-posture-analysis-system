@@ -30,12 +30,18 @@ export default function WebcamFeed({ onPoseDetected }) {
         onFrame: async () => {
           await pose.send({ image: webcamRef.current.video });
         },
-        width: 1020,
-        height: 1020,
+        width: 512,
+        height: 512,
       });
       cameraRef.current.start();
     }
   }, []);
 
-  return <Webcam ref={webcamRef} mirrored={true} />; // 좌우반전
+  return <Webcam ref={webcamRef} mirrored={true}
+    style={{
+    width: "640px",     
+    height: "480px",  
+    objectFit: "cover",  
+    borderRadius: "var(--br-mini)"
+  }} />; 
 }

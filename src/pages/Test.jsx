@@ -34,10 +34,63 @@ export default function Test() {
     };
 
     return (
-        <div>
-        <h1>실시간 자세 교정</h1>
-        <WebcamFeed onPoseDetected={handleKeypoints} />
-        <h2>분석 결과: {posture}</h2>
+        <div
+        style={{
+            minHeight: "100vh",
+            width : "100%",
+            backgroundColor: "var(--color-background)",
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            padding: "var(--padding-13xl)",
+        }}
+        >
+        <h1
+            style={{
+            fontSize: "var(--font-size-xxl)",
+            marginBottom: "var(--gap-13xl)",
+            color: "var(--color-black)",
+            fontWeight: "bold",
+            }}
+        >
+            실시간 자세 교정
+        </h1>
+
+        <div
+            style={{
+            borderRadius: "var(--br-xl)",
+            boxShadow: "0 8px 24px rgba(0,0,0,0.15)",
+            border: "4px solid var(--color-green-dark)",
+            overflow: "hidden",
+            backgroundColor: "var(--color-white)",
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            padding: "var(--padding-base)",
+            }}
+        >
+            <div
+            style={{
+                width: "640px",
+                height: "480px",
+                borderRadius: "var(--br-mini)",
+                overflow: "hidden",
+                marginBottom: "var(--gap-base)",
+            }}
+            >
+            <WebcamFeed onPoseDetected={handleKeypoints} />
+            </div>
+
+            <h2
+            style={{
+                fontSize: "var(--font-size-l)",
+                color: "var(--color-green-dark)",
+                fontWeight: "600",
+            }}
+            >
+            분석 결과: {posture}
+            </h2>
+        </div>
         </div>
     );
-}
+    }
