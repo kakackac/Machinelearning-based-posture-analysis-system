@@ -81,8 +81,16 @@ function useRevealOnce() {
 
 /* ===== 1번째 화면 ===== */
 const FirstContainer = styled.div`
-  position: relative; display: flex; flex-direction: column; align-items: center;
-  gap: 2.2rem; width: 100%; max-width: 980px; padding: 2rem 1rem;
+  position: relative; 
+  display: flex; 
+  flex-direction: column; 
+  justify-content: center;   /* 세로 중앙 정렬 */
+  align-items: center;       /* 가로 중앙 정렬 */
+  flex: 1;                   /* 부모 높이를 채워서 가운데 정렬 */
+  gap: 2.2rem; 
+  width: 100%; 
+  max-width: 980px; 
+  padding: 2rem 1rem;
   opacity: ${p => (p.show ? 1 : 0)};
   transform: translateY(${p => (p.show ? 0 : "10px")});
   transition: opacity .7s ease, transform .7s ease;
