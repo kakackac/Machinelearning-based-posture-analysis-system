@@ -4,11 +4,16 @@ import Home from "./pages/Home";
 import Live from "./pages/Live";
 import Photo from "./pages/Photo";
 import Rank from "./pages/Rank";
-import Mypage from "./pages/Mypage";
 import Report from "./pages/Report"; 
 import Chatbot from "./pages/Chatbot";
 import PhotoResult from "./pages/PhotoResult";
 import Test from "./pages/Test";
+import Mypage from "./pages/Mypage/Mypage";
+import EditProfile from "./pages/Mypage/EditProfile";
+import BodyInfo from "./pages/Mypage/BodyInfo";
+import NotificationSettings from "./pages/Mypage/NotificationSettings";
+import PhotoManagement from "./pages/Mypage/PhotoManagement";
+import Support from "./pages/Mypage/Support";
 
 export default function App() {
     return (
@@ -24,6 +29,11 @@ export default function App() {
                  <Route path="/photo/result" element={<PhotoResult />} />
                 <Route path="/rank" element={<Rank />} />
                 <Route path="/mypage" element={<Mypage />} />
+                <Route path="/mypage/edit-profile" element={<EditProfile />} />
+                <Route path="/mypage/body-info" element={<BodyInfo />} />
+                <Route path="/mypage/notifications" element={<NotificationSettings />} />
+                <Route path="/mypage/photos" element={<PhotoManagement />} />
+                <Route path="/mypage/support" element={<Support />} />
             </Route>
             </Routes>
       
