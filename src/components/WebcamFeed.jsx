@@ -37,5 +37,11 @@ export default function WebcamFeed({ onPoseDetected }) {
     }
   }, []);
 
-  return <Webcam ref={webcamRef} mirrored={true} />; // 좌우반전
+  return <Webcam ref={webcamRef} mirrored={true}
+    style={{
+    width: "640px",     
+    height: "480px",  
+    objectFit: "cover",  
+    borderRadius: "var(--br-mini)"
+  }} />; 
 }
