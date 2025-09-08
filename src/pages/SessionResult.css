@@ -73,3 +73,40 @@
   text-align: center;
   margin-bottom: 20px;
 }
+
+.advice-section {
+  background: #f9f9f9;
+  padding: 25px;
+  border-radius: 10px;
+  margin-top: 50px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  text-align: left;
+}
+
+.advice-section h2 {
+  color: #333;
+  font-size: 24px;
+  margin-top: 0;
+  margin-bottom: 15px;
+  text-align: center;
+}
+
+.advice-praise {
+  color: #28a745; /* Green for praise */
+  font-size: 18px;
+  font-weight: bold;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.advice-improvement {
+  color: #dc3545; /* Red for improvement */
+  font-size: 18px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.advice-improvement .highlight {
+  font-weight: bold;
+  color: #007bff; /* Blue for highlighted posture */
+}

@@ -29,7 +29,7 @@ function SessionScoreChart({ scores }) {
         label: "자세 점수",
         data: scores.map((session) => session.score),
         borderColor: "rgb(75, 192, 192)",
-        backgroundColor: "rgba(75, 192, 192, 0.5)",
+        backgroundColor: "rgba(75, 192, 192, 0.2)",
         tension: 0.1,
       },
     ],
@@ -49,13 +49,21 @@ function SessionScoreChart({ scores }) {
     scales: {
       y: {
         beginAtZero: true,
-        max: 100, // Assuming scores are out of 100
+        max: 100, // Extend max for better visibility
       },
     },
   };
 
   return (
-    <div className="chart-container">
+    <div
+      className="chart-container"
+      style={{
+        backgroundColor: "#fff",
+        padding: "16px",
+        borderRadius: "8px",
+        boxShadow: "0 2px 6px rgba(0, 0, 0, 0.1)",
+      }}
+    >
       <Line data={data} options={options} />
     </div>
   );

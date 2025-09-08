@@ -47,6 +47,16 @@ export default function Live() {
   // const [sessionName, setSessionName] = useState(''); // 세션 이름 상태 제거
 
   const poseClasses = [
+    "바른 자세",
+    "거북목",
+    "어깨 기울어짐",
+    "고개 숙임",
+    "자세 구부정",
+    "어깨 말림",
+    "고개 꺾임",
+  ];
+
+  const poseClassesMessage = [
     "올바른 자세입니다.",
     "목이 앞으로 튀어나왔습니다.",
     "어깨가 기울어졌습니다.",
@@ -101,8 +111,8 @@ export default function Live() {
         try {
           const stream = await navigator.mediaDevices.getUserMedia({
             video: {
-              width: { ideal: 640 },
-              height: { ideal: 480 },
+              width: { ideal: 800 },
+              height: { ideal: 600 },
               facingMode: "user",
             },
           });
@@ -170,8 +180,8 @@ export default function Live() {
     const video = videoRef.current;
     if (!canvas || !video) return;
     const ctx = canvas.getContext("2d");
-    canvas.width = 640;
-    canvas.height = 480;
+    canvas.width = 800;
+    canvas.height = 600;
     let animationFrameId;
     const drawLoop = () => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -330,11 +340,11 @@ export default function Live() {
               </p>
             </div>
             <div className="probabilities">
-              <h4>Class Probabilities:</h4>
+              <h4>자세 확률</h4>
               {prediction.probabilities.map((prob, index) => (
                 <div key={index} className="probability-item">
                   <span>
-                    Class {index}: {(prob * 100).toFixed(2)}%
+                    {poseClasses[index]}: {(prob * 100).toFixed(2)}%
                   </span>
                   <div className="probability-bar">
                     <div

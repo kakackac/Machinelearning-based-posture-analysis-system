@@ -51,6 +51,8 @@ export default function SessionResult() {
   const [predictions, setPredictions] = useState([]);
   const [chartData, setChartData] = useState(null);
   const [overallScore, setOverallScore] = useState(0);
+  const [mostFrequentIncorrectPosture, setMostFrequentIncorrectPosture] =
+    useState(null);
 
   const [isEditingName, setIsEditingName] = useState(false); // 이름 편집 모드 상태
   const [editedSessionName, setEditedSessionName] = useState(""); // 편집 중인 세션 이름
@@ -108,6 +110,31 @@ export default function SessionResult() {
         ? Math.round((correctPostureCount / totalPredictions) * 100)
         : 0;
     setOverallScore(score);
+
+    // Calculate most frequent incorrect posture
+    const incorrectPredictions = predictions.filter(
+      (p) => p.predicted_class !== 0
+    );
+
+    if (incorrectPredictions.length > 0) {
+      const incorrectPostureCounts = incorrectPredictions.reduce((acc, p) => {
+        acc[p.predicted_class] = (acc[p.predicted_class] || 0) + 1;
+        return acc;
+      }, {});
+
+      let maxCount = 0;
+      let mostFrequentClassId = null;
+
+      for (const classId in incorrectPostureCounts) {
+        if (incorrectPostureCounts[classId] > maxCount) {
+          maxCount = incorrectPostureCounts[classId];
+          mostFrequentClassId = classId;
+        }
+      }
+      setMostFrequentIncorrectPosture(POSE_CLASSES[mostFrequentClassId]);
+    } else {
+      setMostFrequentIncorrectPosture(null); // No incorrect postures
+    }
 
     const timelineLabels = [];
     const timelineScores = [];
@@ -170,7 +197,14 @@ export default function SessionResult() {
 
   const lineChartOptions = {
     scales: {
-      y: { beginAtZero: true, max: 100, ticks: { callback: (v) => v + "점" } },
+      y: {
+        beginAtZero: true,
+        max: 110, // Set max to 110
+        ticks: {
+          max: 100, // Display ticks up to 100
+          callback: (v) => v + "점", // Keep existing callback
+        },
+      },
     },
     plugins: {
       tooltip: {
@@ -340,6 +374,26 @@ export default function SessionResult() {
         <div className="doughnut-chart-container">
           <Doughnut data={chartData.ratioData} options={doughnutChartOptions} />
         </div>
+      </div>
+
+      <div className="advice-section">
+        {overallScore >= 90 ? (
+          <p className="advice-praise">
+            훌륭합니다! 바른 자세를 아주 잘 유지하셨어요.
+            <br />
+            이대로 꾸준히 노력하시면 건강한 자세를 유지할 수 있을 거예요!
+          </p>
+        ) : (
+          <p className="advice-improvement">
+            {" "}
+            <span className="highlight">
+              {mostFrequentIncorrectPosture}
+            </span>{" "}
+            자세가 가장 자주 관찰되었습니다.
+            <br /> 이 자세에 대한 개선이 필요해 보여요.
+            <br /> 다음에는 이 자세에 좀 더 신경 써보아요!
+          </p>
+        )}
       </div>
     </div>
   );
