@@ -11,7 +11,9 @@ const Header = styled.header`
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 24px;
+  padding: 0 16px;       /* 필요 시 0까지 가능 */
+  box-sizing: border-box;
+  /* width: 100vw;  ← 제거 (스크롤바 생길 때 미세한 틈 유발 가능) */
 `;
 
 const LogoButton = styled.button`
@@ -44,6 +46,7 @@ export default function NavBar() {
         <Header>
             <LogoButton onClick={() => navigate("/")}>로고</LogoButton>
             <Nav>
+                <StyledLink to="/test">test</StyledLink>
                 <StyledLink to="/live">실시간 자세교정</StyledLink>
                 <StyledLink to="/photo">사진 분석</StyledLink>
 
