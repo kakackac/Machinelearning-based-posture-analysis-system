@@ -1,0 +1,48 @@
+.session-list-container {
+  padding: 20px;
+  max-width: 800px;
+  margin: 0 auto;
+  font-family: Arial, sans-serif;
+}
+
+.session-list-container h2 {
+  text-align: center;
+  margin: 30px 0;
+  font-size: 2em;
+  color: #333;
+  font-weight: bold;
+}
+
+.session-list {
+  list-style: none;
+  padding: 0;
+  margin-top: 30px;
+}
+
+.session-item {
+  background-color: #f9f9f9;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  margin-bottom: 10px;
+  padding: 15px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.session-link {
+  font-size: 1.1em;
+  color: #333;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+.session-link:hover {
+  text-decoration: underline;
+}
+
+.session-date {
+  font-size: 0.9em;
+  color: #666;
+}

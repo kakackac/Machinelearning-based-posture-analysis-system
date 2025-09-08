@@ -183,3 +183,28 @@
     font-size: 12px;
   }
 }
+
+.timer-container.hidden {
+  display: none;
+}
+
+.timer-container {
+  position: absolute;
+  top: 15px; /* Adjust as needed */
+  left: 15px; /* Adjust as needed */
+  background-color: rgba(0, 0, 0, 0.6); /* Semi-transparent dark background */
+  color: white;
+  padding: 8px 15px;
+  border-radius: 8px;
+  font-size: 1.1em;
+  font-weight: bold;
+  z-index: 10; /* Ensure it's above the canvas */
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.timer-container p {
+  margin: 0; /* Remove default paragraph margin */
+}

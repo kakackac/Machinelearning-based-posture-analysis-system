@@ -1,0 +1,75 @@
+/* SessionResult.css */
+
+.session-result-container {
+  padding: 20px;
+  max-width: 800px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.session-name {
+  margin-bottom: 20px;
+  font-size: 32px;
+  color: #333;
+}
+
+.score-card {
+  background: #f0f8ff;
+  padding: 20px;
+  border-radius: 10px;
+  margin-bottom: 40px;
+}
+
+.score-card h2 {
+  margin-top: 0;
+  margin-bottom: 10px;
+}
+
+.overall-score {
+  font-size: 48px;
+  font-weight: bold;
+  color: #007bff;
+  margin: 0;
+}
+
+.chart-section {
+  margin-bottom: 50px;
+}
+
+.chart-section h2 {
+  margin-bottom: 10px;
+}
+
+.doughnut-chart-container {
+  max-width: 400px;
+  margin: 0 auto;
+}
+
+.session-name-display {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.edit-name-button,
+.save-name-button,
+.delete-session-button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  margin-left: 5px;
+  color: #007bff;
+  font-size: 20px;
+  padding-bottom: 15px;
+}
+.delete-session-button {
+  color: #e74c3c;
+}
+
+.session-name-input {
+  font-size: 24px;
+  padding: 5px;
+  width: 300px;
+  text-align: center;
+  margin-bottom: 20px;
+}
