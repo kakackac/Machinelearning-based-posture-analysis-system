@@ -6,6 +6,7 @@ import {
   normalizeFeatures,
   makePrediction,
 } from "../featureUtils";
+import { saveSession } from "../api"; // api.js에서 saveSession 함수 가져오기
 import "./Live.css";
 
 export default function Live() {
@@ -15,6 +16,7 @@ export default function Live() {
   const [model, setModel] = useState(null);
   const [scaler, setScaler] = useState(null);
   const [prediction, setPrediction] = useState(null);
+  const [sessionPredictions, setSessionPredictions] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -150,6 +152,7 @@ export default function Live() {
               normalizedFeatures
             );
             setPrediction(predictionResult);
+            setSessionPredictions((prev) => [...prev, predictionResult]);
           } else {
             console.log("No pose landmarks detected");
           }
@@ -165,12 +168,13 @@ export default function Live() {
   // 분석 시작/중지
   const startCanvas = () => {
     if (!isPlaying) {
+      setSessionPredictions([]); // 세션 시작 시 초기화
       setIsPlaying(true);
       console.log("Canvas playback started");
     }
   };
 
-  const stopCanvas = () => {
+  const stopCanvas = async () => {
     if (isPlaying) {
       setIsPlaying(false);
       setPrediction(null); // Clear prediction when stopped
@@ -179,6 +183,18 @@ export default function Live() {
         setAnimationId(null);
       }
       console.log("Canvas playback stopped");
+
+      // 세션 데이터 저장
+      if (sessionPredictions.length > 0) {
+        try {
+          const response = await saveSession(sessionPredictions);
+          console.log("Session saved successfully:", response);
+          alert(`세션이 성공적으로 저장되었습니다. (세션 ID: ${response.sessionId})`);
+        } catch (error) {
+          console.error("Failed to save session:", error);
+          alert("세션 저장에 실패했습니다.");
+        }
+      }
     }
   };
 
