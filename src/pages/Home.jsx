@@ -18,31 +18,39 @@ import reportIcon from "../assets/images/report.png";
 const Wrapper = styled.div`
   min-height: 100vh;
   position: relative;
+
+  /* 전체 폭 꽉 채우기 */
   left: 50%;
   right: 50%;
   margin-left: calc(-50vw + 0px);
   margin-right: calc(-50vw + 0px);
   width: 100vw;
+
   overflow: hidden;
 `;
 
 const Outer = styled.div`
   height: 100vh;
   width: 100vw;
-  overflow-y: auto;
-  overflow-x: hidden;
-  scroll-behavior: smooth; /* JS에서 페이지 변경 시 부드럽게 */
-  -webkit-overflow-scrolling: touch;
-
-  &::-webkit-scrollbar { display: none; }
-  scrollbar-width: none; /* Firefox */
+  overflow: hidden; 
+  position: relative;
 `;
 
-const Inner = styled.div`
+/* page 값에 따라 수직 이동 */
+const Stack = styled.div`
+  height: 100%;
+  width: 100%;
+  will-change: transform;
+  transform: translateY(${p => `-${p.page * 100}vh`});
+  transition: transform 700ms ease;
+`;
+
+/* 각 섹션 */
+const Inner = styled.section`
   height: 100vh;
   width: 100vw;
-  display: flex; 
-  justify-content: center; 
+  display: flex;
+  justify-content: center;
   align-items: center;
 
   &.first  { background: #b4d6f8ff; }
@@ -50,12 +58,10 @@ const Inner = styled.div`
   &.third  { background: #ffe4adff; }
 `;
 
+/* ===== 구분 라인 ===== */
 const Divider = styled.div`
-  width: 100vw; 
-  height: 8px; 
+  width: 100vw;
   pointer-events: none;
-  &.first { background: #D3E4CD; opacity:.001; }
-  &.second { background: #ffe4adff; opacity:.001; }
 `;
 
 /* ===== 애니메이션 ===== */
@@ -81,36 +87,59 @@ function useRevealOnce() {
 
 /* ===== 1번째 화면 ===== */
 const FirstContainer = styled.div`
-  position: relative; 
-  display: flex; 
-  flex-direction: column; 
-  justify-content: center;   /* 세로 중앙 정렬 */
-  align-items: center;       /* 가로 중앙 정렬 */
-  flex: 1;                   /* 부모 높이를 채워서 가운데 정렬 */
-  gap: 2.2rem; 
-  width: 100%; 
-  max-width: 980px; 
-  padding: 2rem 1rem;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;  /* 세로 중앙 */
+  align-items: center;      /* 가로 중앙 */
+  width: 100%;
+  max-width: 980px;
+  height: 100%;             /* 부모(Inner) 높이 꽉 채움 */
+  gap: 1.5rem;
+  padding: 0;               /* 여백 제거 */
   opacity: ${p => (p.show ? 1 : 0)};
   transform: translateY(${p => (p.show ? 0 : "10px")});
   transition: opacity .7s ease, transform .7s ease;
 `;
+
 const FirstTitle = styled.h1`
-  font-size: 1.9rem; font-weight: 800; line-height: 1.35; color: #1f2b24; text-align: center;
-  background: rgba(255,255,255,.6); padding: .6rem 1rem; border-radius: 10px;
+  font-size: 2.2rem; 
+  font-weight: 800; 
+  line-height: 1.35; 
+  color: #1f2b24; 
+  text-align: center;
+  background: rgba(255,255,255,.6); 
+  padding: .8rem 1.2rem; 
+  border-radius: 12px;
 `;
+
 const CircleWrap = styled.div`
-  position: relative; width: min(520px, 78vw); aspect-ratio: 1/1; display: grid; place-items: center;
-  &:before{content:"";position:absolute;inset:0;border-radius:999px;border:10px solid #fff;box-shadow:0 8px 22px rgba(0,0,0,.08) inset;animation:${pulse} 3.5s ease-in-out infinite;}
-  &:after{content:"";position:absolute;inset:24px;border-radius:999px;border:10px solid #cfe3c6;animation:${pulse} 3.5s ease-in-out infinite;animation-delay:.2s;}
+  position: relative; 
+  width: min(420px, 70vw); 
+  aspect-ratio: 1/1; 
+  display: grid; 
+  place-items: center;
+  &:before{
+    content:"";position:absolute;inset:0;border-radius:999px;
+    border:8px solid #fff;box-shadow:0 6px 18px rgba(0,0,0,.08) inset;
+    animation:${pulse} 3.5s ease-in-out infinite;
+  }
+  &:after{
+    content:"";position:absolute;inset:18px;border-radius:999px;
+    border:8px solid #cfe3c6;
+    animation:${pulse} 3.5s ease-in-out infinite;animation-delay:.2s;
+  }
 `;
+
 const IllustCircle = styled.div`
-  position: relative; width:72%; aspect-ratio:1/1; border-radius:999px; background:#fff; display:grid; place-items:center; overflow:hidden;
+  position: relative; width:72%; aspect-ratio:1/1; border-radius:999px; background:#fff; 
+  display:grid; place-items:center; overflow:hidden;
   transition: transform .25s ease, box-shadow .25s ease; will-change: transform;
   img{ width:86%; height:auto; transition: transform .25s ease; }
   &:hover{ transform: perspective(800px) rotateX(3deg) rotateY(-3deg); box-shadow: 0 14px 24px rgba(0,0,0,.12); }
   &:hover img{ transform: scale(1.015); }
 `;
+
 const FloatBadge = styled.div`
   position: absolute; display:inline-flex; align-items:center; gap:.45rem;
   background:#fff; border-radius:10px; padding:.55rem .8rem;
@@ -118,11 +147,15 @@ const FloatBadge = styled.div`
   opacity:0; animation:${fadeInUp} .7s ease forwards, ${floatY} 4.8s ease-in-out infinite;
   b{ color:#5aa06a; font-weight:900; margin-right:.1rem; }
 `;
-const FBLeft = styled(FloatBadge)`left:-10%;top:48%;animation-delay:.15s,0s;@media (max-width:980px){left:2%;top:85%;}`;
-const FBRightTop = styled(FloatBadge)`right:-8%;top:20%;animation-delay:.30s,0s;@media (max-width:980px){right:4%;top:6%;}`;
-const FBRightBottom = styled(FloatBadge)`right:-6%;bottom:14%;animation-delay:.45s,0s;@media (max-width:980px){right:4%;bottom:6%;}`;
+const FBLeft = styled(FloatBadge)`left:-10%;top:40%;animation-delay:.15s,0s;@media (max-width:980px){left:2%;top:70%;}`;
+const FBRightTop = styled(FloatBadge)`right:-8%;top:10%;animation-delay:.30s,0s;@media (max-width:980px){right:4%;top:4%;}`;
+const FBRightBottom = styled(FloatBadge)`right:-6%;bottom:10%;animation-delay:.45s,0s;@media (max-width:980px){right:4%;bottom:10%;}`;
+
 const StartButton = styled.button`
-  position: relative; overflow: hidden; background:#8fbf96; color:#fff; padding:.95rem 1.8rem;
+  position: relative; 
+  margin-top: 1rem;
+  overflow: hidden; 
+  background:#8fbf96; color:#fff; padding:.95rem 1.8rem;
   border-radius:999px; border:none; cursor:pointer; font-size:1rem; font-weight:800;
   box-shadow:0 6px 14px rgba(0,0,0,.10); transition: transform .08s ease, filter .2s ease;
   &:hover{ filter:brightness(1.03); } &:active{ transform: translateY(1px); }
@@ -156,11 +189,11 @@ const MotivGrid = styled.div`
   display:grid; grid-template-columns: 1.2fr .8fr; gap:1.6rem; width:100%;
   align-items:stretch;
   @media (max-width: 900px){
-    grid-template-columns: 1fr; 
+    grid-template-columns: 1fr;
   }
 `;
 const QuoteBoard = styled.div`
-  background:#fff; border-radius:16px; padding:2rem 1.6rem; 
+  background:#fff; border-radius:16px; padding:2rem 1.6rem;
   box-shadow:0 12px 24px rgba(0,0,0,.12);
   display:flex; flex-direction:column; justify-content:center; align-items:center;
   min-height:220px; position:relative; overflow:hidden;
@@ -203,8 +236,6 @@ const CTA = styled.button`
   transition: transform .08s ease, filter .2s ease;
   &:hover{ filter:brightness(1.03) } &:active{ transform: translateY(1px); }
 `;
-
-/* 가벼운 장식 라인 */
 const DimNote = styled.p`
   font-size:.95rem; color:rgba(0,0,0,.55); margin: .2rem 0 0 0;
 `;
@@ -212,51 +243,58 @@ const DimNote = styled.p`
 export default function Home() {
   const navigate = useNavigate();
 
+  /* ======= Home에서만 스크롤바 숨기기 ======= */
+  useEffect(() => {
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevOverscroll = document.documentElement.style.overscrollBehavior;
+
+    document.documentElement.style.overflow = "hidden";
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overscrollBehavior = "none";
+
+    return () => {
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      document.body.style.overflow = prevBodyOverflow;
+      document.documentElement.style.overscrollBehavior = prevOverscroll || "";
+    };
+  }, []);
+
   /* ======= 섹션 페이징 상태 ======= */
-  const containerRef = useRef(null);
-  const [page, setPage] = useState(0);              // 현재 페이지 인덱스 (0,1,2)
+  const [page, setPage] = useState(0);
   const numPages = 3;
-  const isAnimatingRef = useRef(false);             // 애니메이션 잠금(중복 입력 방지)
-  const touchStartYRef = useRef(null);              // 모바일 스와이프 시작 Y
-  const lastIntentRef = useRef(0);                  // 마지막 페이지 전환 시간 (과도 입력 억제)
+  const isAnimatingRef = useRef(false);
+  const touchStartYRef = useRef(null);
+  const lastIntentRef = useRef(0);
 
   const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
 
   const goToPage = useCallback((next) => {
-    const el = containerRef.current;
-    if (!el) return;
     const now = Date.now();
-    if (isAnimatingRef.current || now - lastIntentRef.current < 500) return; // 0.5초 쿨타임
+    if (isAnimatingRef.current || now - lastIntentRef.current < 500) return;
     isAnimatingRef.current = true;
     lastIntentRef.current = now;
 
-    const target = clamp(next, 0, numPages - 1);
-    setPage(target);
-    el.scrollTo({ top: window.innerHeight * target, behavior: "smooth" });
+    setPage(prev => clamp(next, 0, numPages - 1));
 
-    // 스무스 스크롤 종료 추정 시간 이후 잠금 해제
     setTimeout(() => { isAnimatingRef.current = false; }, 700);
   }, []);
 
-  /* ======= 입력 핸들러 (휠/키보드/터치) ======= */
+  /* ======= 입력 핸들러 ======= */
   useEffect(() => {
-    const el = containerRef.current;
-    if (!el) return;
-
     const onWheel = (e) => {
       e.preventDefault();
       const dy = e.deltaY || 0;
-      if (Math.abs(dy) < 8) return; // 아주 미세한 휠은 무시
+      if (Math.abs(dy) < 8) return;
       if (dy > 0) goToPage(page + 1);
       else goToPage(page - 1);
     };
 
     const onKey = (e) => {
-      // 방향키와 PageUp/PageDown, Space 지원
       if (["ArrowDown","PageDown"," "].includes(e.key)) { e.preventDefault(); goToPage(page + 1); }
       if (["ArrowUp","PageUp"].includes(e.key)) { e.preventDefault(); goToPage(page - 1); }
       if (e.key === "Home") { e.preventDefault(); goToPage(0); }
-      if (e.key === "End") { e.preventDefault(); goToPage(numPages - 1); }
+      if (e.key === "End")  { e.preventDefault(); goToPage(numPages - 1); }
     };
 
     const onTouchStart = (e) => {
@@ -264,40 +302,29 @@ export default function Home() {
       touchStartYRef.current = e.touches[0].clientY;
     };
     const onTouchMove = (e) => {
-      // 스와이프 거리가 충분할 때만 페이지 전환
       if (touchStartYRef.current == null || !e.touches || !e.touches[0]) return;
       const dy = touchStartYRef.current - e.touches[0].clientY;
-      if (Math.abs(dy) < 40) return; // 임계값
+      if (Math.abs(dy) < 40) return;
       e.preventDefault();
       if (dy > 0) goToPage(page + 1);
       else goToPage(page - 1);
-      touchStartYRef.current = null; // 한 번만 처리
+      touchStartYRef.current = null;
     };
 
-    // passive:false 로 등록해야 preventDefault 가능
-    el.addEventListener("wheel", onWheel, { passive: false });
+    window.addEventListener("wheel", onWheel, { passive: false });
     window.addEventListener("keydown", onKey, { passive: false });
-    el.addEventListener("touchstart", onTouchStart, { passive: true });
-    el.addEventListener("touchmove", onTouchMove, { passive: false });
+    window.addEventListener("touchstart", onTouchStart, { passive: true });
+    window.addEventListener("touchmove", onTouchMove, { passive: false });
 
     return () => {
-      el.removeEventListener("wheel", onWheel);
+      window.removeEventListener("wheel", onWheel);
       window.removeEventListener("keydown", onKey);
-      el.removeEventListener("touchstart", onTouchStart);
-      el.removeEventListener("touchmove", onTouchMove);
+      window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("touchmove", onTouchMove);
     };
   }, [page, goToPage]);
 
-  // 창 크기 변동 시 현재 페이지 위치 보정
-  useEffect(() => {
-    const onResize = () => {
-      const el = containerRef.current;
-      if (!el) return;
-      el.scrollTo({ top: window.innerHeight * page, behavior: "auto" });
-    };
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
-  }, [page]);
+  useEffect(() => {}, [page]);
 
   /* ===== 1번째 화면 이미지 순환 ===== */
   const images = [circle_1,circle_2,circle_5,circle_3,circle_7,circle_4,circle_8,circle_10,circle_9];
@@ -319,7 +346,7 @@ export default function Home() {
     return () => clearInterval(t);
   }, []);
 
-  /* 가짜(샘플) 수치: UI용 간단 표기 */
+  /* 가짜 수치 */
   const [streak] = useState(3);
   const [goalMin, setGoalMin] = useState(60);
   const [doneMin, setDoneMin] = useState(12);
@@ -327,7 +354,6 @@ export default function Home() {
     const id = setTimeout(() => { setDoneMin((m)=> Math.min(goalMin, m + 1)); }, 1500);
     return () => clearTimeout(id);
   }, [goalMin]);
-
   const ratio = Math.min(100, Math.round((doneMin / goalMin) * 100));
 
   /* 첫 화면 등장 애니메이션용 */
@@ -335,90 +361,91 @@ export default function Home() {
 
   return (
     <Wrapper>
-      <Outer ref={containerRef}>
-        {/* 1번째 화면 */}
-        <Inner className="first">
-          <FirstContainer ref={revealRef} show={revealed}>
-            <FirstTitle>당신의 자세, AI가 실시간으로 분석해드립니다</FirstTitle>
-            <div style={{ position: "relative" }}>
-              <CircleWrap>
-                <IllustCircle>
-                  <img src={images[imgIndex]} alt="Posture Illustration" />
-                </IllustCircle>
-              </CircleWrap>
-              <FBLeft><b>✓</b> 카메라 통해 자세 인식</FBLeft>
-              <FBRightTop><b>✓</b> 잘못된 자세 실시간 탐지/알림</FBRightTop>
-              <FBRightBottom><b>✓</b> 자세 습관 개선으로 편안함</FBRightBottom>
-            </div>
-            <StartButton onClick={() => navigate("/live")}>실시간 분석 시작하기</StartButton>
-          </FirstContainer>
-        </Inner>
+      <Outer>
+        <Stack page={page}>
+          {/* 1번째 화면 */}
+          <Inner className="first">
+            <FirstContainer ref={revealRef} show={revealed}>
+              <FirstTitle>당신의 자세, AI가 실시간으로 분석해드립니다</FirstTitle>
+              <div style={{ position: "relative" }}>
+                <CircleWrap>
+                  <IllustCircle>
+                    <img src={images[imgIndex]} alt="Posture Illustration" />
+                  </IllustCircle>
+                </CircleWrap>
+                <FBLeft><b>✓</b> 카메라 통해 자세 인식</FBLeft>
+                <FBRightTop><b>✓</b> 잘못된 자세 실시간 탐지/알림</FBRightTop>
+                <FBRightBottom><b>✓</b> 자세 습관 개선으로 편안함</FBRightBottom>
+              </div>
+              <StartButton onClick={() => navigate("/live")}>실시간 분석 시작하기</StartButton>
+            </FirstContainer>
+          </Inner>
 
-        <Divider className="first" />
+          <Divider />
 
-        {/* 2번째 화면 */}
-        <Inner className="second">
-          <SecondContainer>
-            <SectionTitle>주요 기능</SectionTitle>
-            <CardWrapper>
-              <FeatureCard>
-                <img src={realtimeIcon} alt="실시간 분석" />
-                <h3>실시간 분석</h3>
-                <p>카메라로 자세를<br/>실시간으로 체크합니다</p>
-              </FeatureCard>
-              <FeatureCard>
-                <img src={photoIcon} alt="사진 분석" />
-                <h3>사진 분석</h3>
-                <p>한 장의 사진으로<br/>자세 개선 포인트를 진단합니다</p>
-              </FeatureCard>
-              <FeatureCard>
-                <img src={reportIcon} alt="리포트" />
-                <h3>리포트 & 피드백</h3>
-                <p>점수와 분석 결과를 통해<br/>자세 습관을 개선할 수 있습니다</p>
-              </FeatureCard>
-            </CardWrapper>
-          </SecondContainer>
-        </Inner>
+          {/* 2번째 화면 */}
+          <Inner className="second">
+            <SecondContainer>
+              <SectionTitle>주요 기능</SectionTitle>
+              <CardWrapper>
+                <FeatureCard>
+                  <img src={realtimeIcon} alt="실시간 분석" />
+                  <h3>실시간 분석</h3>
+                  <p>카메라로 자세를<br/>실시간으로 체크합니다</p>
+                </FeatureCard>
+                <FeatureCard>
+                  <img src={photoIcon} alt="사진 분석" />
+                  <h3>사진 분석</h3>
+                  <p>한 장의 사진으로<br/>자세 개선 포인트를 진단합니다</p>
+                </FeatureCard>
+                <FeatureCard>
+                  <img src={reportIcon} alt="리포트" />
+                  <h3>리포트 & 피드백</h3>
+                  <p>점수와 분석 결과를 통해<br/>자세 습관을 개선할 수 있습니다</p>
+                </FeatureCard>
+              </CardWrapper>
+            </SecondContainer>
+          </Inner>
 
-        <Divider className="second" />
+          <Divider />
 
-        {/* 3번째 화면 (동기부여형) */}
-        <Inner className="third">
-          <ThirdContainer>
-            <MotivGrid>
-              {/* 좌측: 문구 보드 */}
-              <QuoteBoard>
-                <QuoteText key={qIndex}>{quotes[qIndex]}</QuoteText>
-                <Chips>
-                  <Chip type="streak">연속 {streak}일</Chip>
-                  <Chip type="goal">오늘 목표 {goalMin}분</Chip>
-                  <Chip type="done">진행 {doneMin}분</Chip>
-                </Chips>
-              </QuoteBoard>
+          {/* 3번째 화면 */}
+          <Inner className="third">
+            <ThirdContainer>
+              <div style={{display:"grid", gridTemplateColumns:"1.2fr .8fr", gap:"1.6rem", width:"100%", alignItems:"stretch"}}>
+                {/* 좌측: 문구 보드 */}
+                <QuoteBoard>
+                  <QuoteText key={qIndex}>{quotes[qIndex]}</QuoteText>
+                  <Chips>
+                    <Chip type="streak">연속 {streak}일</Chip>
+                    <Chip type="goal">오늘 목표 {goalMin}분</Chip>
+                    <Chip type="done">진행 {doneMin}분</Chip>
+                  </Chips>
+                </QuoteBoard>
 
-              {/* 우측: 캐릭터 + 미니 진행도 + CTA */}
-              <SideCard>
-                <Mascot aria-hidden>
-                  {/* 심플 캐릭터 (SVG) */}
-                  <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
-                    <circle cx="60" cy="40" r="20" fill="#FFE3A3"/>
-                    <rect x="38" y="58" width="44" height="32" rx="8" fill="#8FBF96"/>
-                    <rect x="50" y="90" width="20" height="10" rx="3" fill="#2b3a31" />
-                    <circle cx="52" cy="38" r="3" fill="#2b3a31"/>
-                    <circle cx="68" cy="38" r="3" fill="#2b3a31"/>
-                    <path d="M52,46 C58,50 62,50 68,46" stroke="#2b3a31" strokeWidth="3" fill="none" strokeLinecap="round"/>
-                  </svg>
-                </Mascot>
+                {/* 우측: 캐릭터 + 미니 진행도 + CTA */}
+                <SideCard>
+                  <Mascot aria-hidden>
+                    <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+                      <circle cx="60" cy="40" r="20" fill="#FFE3A3"/>
+                      <rect x="38" y="58" width="44" height="32" rx="8" fill="#8FBF96"/>
+                      <rect x="50" y="90" width="20" height="10" rx="3" fill="#2b3a31" />
+                      <circle cx="52" cy="38" r="3" fill="#2b3a31"/>
+                      <circle cx="68" cy="38" r="3" fill="#2b3a31"/>
+                      <path d="M52,46 C58,50 62,50 68,46" stroke="#2b3a31" strokeWidth="3" fill="none" strokeLinecap="round"/>
+                    </svg>
+                  </Mascot>
 
-                <SmallTitle>오늘의 목표에 한 걸음!!!</SmallTitle>
-                <MiniMeter ratio={ratio}><span /></MiniMeter>
-                <DimNote>{doneMin}분 / {goalMin}분</DimNote>
+                  <SmallTitle>오늘의 목표에 한 걸음!!!</SmallTitle>
+                  <MiniMeter ratio={ratio}><span /></MiniMeter>
+                  <DimNote>{doneMin}분 / {goalMin}분</DimNote>
 
-                <CTA onClick={() => navigate("/live")}>지금 바로 바른 자세 시작하기</CTA>
-              </SideCard>
-            </MotivGrid>
-          </ThirdContainer>
-        </Inner>
+                  <CTA onClick={() => navigate("/live")}>지금 바로 바른 자세 시작하기</CTA>
+                </SideCard>
+              </div>
+            </ThirdContainer>
+          </Inner>
+        </Stack>
       </Outer>
     </Wrapper>
   );
