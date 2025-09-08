@@ -30,8 +30,8 @@ export default function WebcamFeed({ onPoseDetected }) {
         onFrame: async () => {
           await pose.send({ image: webcamRef.current.video });
         },
-        width: 1020,
-        height: 1020,
+        width: 512,
+        height: 512,
       });
       cameraRef.current.start();
     }
