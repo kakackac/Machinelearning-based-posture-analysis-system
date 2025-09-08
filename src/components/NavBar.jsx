@@ -44,6 +44,7 @@ export default function NavBar() {
         <Header>
             <LogoButton onClick={() => navigate("/")}>로고</LogoButton>
             <Nav>
+                <StyledLink to="/test">test</StyledLink>
                 <StyledLink to="/live">실시간 자세교정</StyledLink>
                 <StyledLink to="/photo">사진 분석</StyledLink>
 

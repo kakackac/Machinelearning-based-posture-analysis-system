@@ -8,6 +8,7 @@ import Mypage from "./pages/Mypage";
 import Report from "./pages/Report"; 
 import Chatbot from "./pages/Chatbot";
 import PhotoResult from "./pages/PhotoResult";
+import Test from "./pages/Test";
 
 export default function App() {
     return (
@@ -15,6 +16,7 @@ export default function App() {
         <Routes>
             <Route element={<CommonLayout />}>
                 <Route path="/" element={<Home />} />
+                <Route path="/test" element={<Test />} />
                 <Route path="/live" element={<Live />} />
                 <Route path="/photo" element={<Photo />} />
                  <Route path="/report" element={<Report />} /> 
