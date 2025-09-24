@@ -1,5 +1,6 @@
-import { NavLink, useNavigate } from "react-router-dom";
+import { NavLink, useNavigate, useLocation } from "react-router-dom";
 import styled from "styled-components";
+import { useAuth } from "../store/AuthContext";
 
 const Header = styled.header`
   background: var(--color-white);
@@ -13,52 +14,100 @@ const Header = styled.header`
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 16px; /* 필요 시 0까지 가능 */
-  box-sizing: border-box;
-  /* width: 100vw;  ← 제거 (스크롤바 생길 때 미세한 틈 유발 가능) */
+  padding: 0 16px;
 `;
 
 const LogoButton = styled.button`
-  font-weight: 700;
-  font-size: 20px;
   background: none;
   border: none;
+  font-size: 18px;
+  font-weight: 700;
   cursor: pointer;
 `;
 
 const Nav = styled.nav`
   display: flex;
-  gap: 32px;
+  gap: 16px;
+  align-items: center;
 `;
 
 const StyledLink = styled(NavLink)`
   text-decoration: none;
-  color: black;
-  font-weight: 600;
+  color: #111;
+  padding: 6px 8px;
+  border-radius: 8px;
 
-  /* NavLink가 활성화되면 자동으로 active 클래스가 추가됩니다. */
   &.active {
-    border-bottom: 2px solid black;
+    border-bottom: none;
   }
+`;
+
+const CTAButton = styled.button`
+  background: transparent; 
+  color: #111;          
+  border: none;
+  padding: 6px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
 `;
 
 export default function NavBar() {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const { isAuthed, logout } = useAuth();
+
+  const toWithRedirect = (base, redirect) => {
+    const next = encodeURIComponent(redirect || pathname || "/");
+    navigate(`${base}?redirect=${next}`);
+  };
+
+  const guard = (to) => (e) => {
+    if (!isAuthed) {
+      e.preventDefault();
+      toWithRedirect("/login", to);
+    }
+  };
+
+  const goLogo = () => navigate("/");
+
+  const handleMy = (e) => {
+    e.preventDefault();
+    if (!isAuthed) {
+      toWithRedirect("/login", "/mypage");
+    } else {
+      navigate("/mypage");
+    }
+  };
+
+  const handleSignup = (e) => {
+    e.preventDefault();
+    toWithRedirect("/signup", pathname);
+  };
+
   return (
     <Header>
-      <LogoButton onClick={() => navigate("/")}>로고</LogoButton>
+      <LogoButton onClick={goLogo}>로고</LogoButton>
       <Nav>
-        {/* <StyledLink to="/test">test</StyledLink> */}
-        <StyledLink to="/live">실시간 자세교정</StyledLink>
-        <StyledLink to="/photo">사진 분석</StyledLink>
+        <StyledLink to="/live" onClick={guard("/live")}>실시간 자세교정</StyledLink>
+        <StyledLink to="/photo" onClick={guard("/photo")}>사진 분석</StyledLink>
+        <StyledLink to="/report" onClick={guard("/report")}>리포트</StyledLink>
+        <StyledLink to="/chatbot" onClick={guard("/chatbot")}>챗봇</StyledLink>
+        <StyledLink to="/rank" onClick={guard("/rank")}>업적</StyledLink>
 
-        {/* 수정된 부분. */}
-        <StyledLink to="/report">리포트</StyledLink>
-        <StyledLink to="/chatbot">챗봇</StyledLink>
-        {/* 수정된 부분. */}
-
-        <StyledLink to="/rank">업적</StyledLink>
-        <StyledLink to="/mypage">마이페이지</StyledLink>
+        <CTAButton onClick={handleMy}>{isAuthed ? "마이페이지" : "로그인"}</CTAButton>
+{isAuthed && (
+  <button
+    onClick={logout}
+    style={{
+      background: "#111", color: "#fff",
+      border: "none", padding: "8px 12px",
+      borderRadius: 999, cursor: "pointer", fontWeight: 600
+    }}
+  >
+    로그아웃
+  </button>
+)}
       </Nav>
     </Header>
   );

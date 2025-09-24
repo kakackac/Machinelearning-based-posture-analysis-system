@@ -1,6 +1,6 @@
 import { Outlet, useLocation } from "react-router-dom";
 import styled from "styled-components";
-import NavBar from "../NavBar"; // ← 폴더 구조에 맞게 수정
+import NavBar from "../NavBar";
 
 const Main = styled.main`
   padding-top: var(--header-h);
@@ -14,14 +14,13 @@ const SiteFooter = styled.footer`
   background: var(--color-green-dark, #2e7d32);
   color: white;
   text-align: center;
-  padding: 40px 0;
-  margin-top: 80px;
-  font-size: 14px;
+  padding: 24px;
+  margin-top: 32px;
 `;
 
 export default function CommonLayout() {
   const { pathname } = useLocation();
-  const hideFooter = pathname === "/"; // Home에서만 숨김
+  const hideFooter = pathname === "/";
 
   return (
     <>
