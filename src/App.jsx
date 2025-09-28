@@ -27,14 +27,14 @@ export default function App() {
     <Routes>
       <Route element={<CommonLayout />}>
         <Route path="/" element={<Home />} />
-        <Route path="/test" element={<Test />} />
+        {/* <Route path="/test" element={<Test />} /> */}
 
         {/* ✅ 로그인 필요: 로그아웃하면 접근 불가 */}
         <Route
           path="/live"
           element={
             <ProtectedRoute>
-              <Live />
+              <Test />
             </ProtectedRoute>
           }
         />

@@ -1,24 +1,75 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { supabase } from "../supabase";
 
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
-  const [isAuthed, setIsAuthed] = useState(() => {
-    try { return localStorage.getItem("demo_isAuthed") === "true"; } catch { return false; }
-  });
+  const [session, setSession] = useState(null);
+  const [user, setUser] = useState(null);
 
   useEffect(() => {
-    try { localStorage.setItem("demo_isAuthed", String(isAuthed)); } catch {}
-  }, [isAuthed]);
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setSession(session);
+      setUser(session?.user ?? null);
+    });
 
-  const login = (email, password) => {
-    // 프론트 데모: 어떤 입력이든 로그인 처리
-    setIsAuthed(true);
-    return true;
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setSession(session);
+      setUser(session?.user ?? null);
+    });
+
+    return () => subscription.unsubscribe();
+  }, []);
+
+  const login = async (email, password) => {
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) throw error;
   };
-  const logout = () => setIsAuthed(false);
 
-  const value = useMemo(() => ({ isAuthed, login, logout }), [isAuthed]);
+  const logout = async () => {
+    const { error } = await supabase.auth.signOut();
+    if (error) throw error;
+  };
+
+  const signUp = async (email, password, name) => {
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: {
+        data: {
+          name: name,
+        }
+      }
+    });
+    if (error) throw error;
+    return data;
+  };
+
+  const updateUserName = async (name) => {
+    const { data, error } = await supabase.auth.updateUser({
+      data: { name }
+    });
+    if (error) throw error;
+    return data;
+  };
+
+  const updateUserPassword = async (password) => {
+    const { data, error } = await supabase.auth.updateUser({ password });
+    if (error) throw error;
+    return data;
+  };
+
+  const value = useMemo(() => ({
+    session,
+    user,
+    login,
+    logout,
+    signUp,
+    updateUserName,
+    updateUserPassword,
+    isAuthed: !!user,
+  }), [session, user]);
+
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
