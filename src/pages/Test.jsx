@@ -8,9 +8,14 @@ export default function Test() {
   const MAX_BUFFER = 5;
 
   const handleKeypoints = async (keypoints) => {
+    const start = performance.now();
     try {
       // FastAPI에 좌표 보내서 예측 결과 받기
       const res = await predictPosture(keypoints);
+      const end = performance.now();
+
+      const delay = (end - start).toFixed(2); // ms 단위
+      console.log("Frame delay:", delay, "ms");
 
       // 최근 결과 버퍼에 추가
       bufferRef.current.push(res);
