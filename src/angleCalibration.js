@@ -1,4 +1,4 @@
-function estimateCameraAngles(landmarks) {
+export function estimateCameraAngles(landmarks) {
   // 카메라 시점에서 사용자의 방향벡터를 출력
 
   // MediaPipe 인덱스
@@ -110,10 +110,10 @@ export function rotateLandmarks(landmarks, R) {
 // 사용 예시
 
 // 1️⃣ 사용자 각도 계산
-const { roll, yaw, pitch } = estimateCameraAngles(results.poseLandmarks);
+// const { roll, yaw, pitch } = estimateCameraAngles(results.poseLandmarks);
 
 // 2️⃣ 보정 회전 행렬 생성
-const R = buildCorrectionMatrix({ roll, yaw, pitch });
+// const R = buildCorrectionMatrix({ roll, yaw, pitch });
 
 // 3️⃣ 회전 적용 → 정면 기준 좌표로 변환
-const correctedLandmarks = rotateLandmarks(results.poseLandmarks, R);
+// const correctedLandmarks = rotateLandmarks(results.poseLandmarks, R);
