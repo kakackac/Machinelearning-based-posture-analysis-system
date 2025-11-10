@@ -8,7 +8,7 @@ import guideImage from '../assets/images/guide-front-standing.png';
 
 const guideInfo = {
     title: '자세 촬영 가이드',
-    description: '카메라를 정면에 두고 머리부터 발끝까지 전신이 나오도록 촬영하세요. 차렷 자세에서 힘을 빼고 편안하게 서주세요.',
+    description: '카메라를 정면을 바라보고 화면 중앙에 위치하도록 해주세요.',
     image: guideImage,
 };
 

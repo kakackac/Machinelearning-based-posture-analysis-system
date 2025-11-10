@@ -15,7 +15,7 @@ export default function PhotoResult() {
             <div className="result-page-container error">
                 <h2>잘못된 접근입니다.</h2>
                 <p>분석 데이터가 없습니다. 사진 업로드 페이지로 돌아가주세요.</p>
-                <button className="back-button" onClick={() => navigate('/photo')}>되돌아가기</button>
+                <button className="back-button" onClick={() => navigate('/photo')}>다시 분석하기</button>
             </div>
         );
     }

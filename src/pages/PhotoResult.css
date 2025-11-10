@@ -1,23 +1,22 @@
 ﻿
+
 .result-page-container {
     display: flex;
-    flex-direction: column; 
-    align-items: center; 
-    justify-content: center; 
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
     min-height: calc(100vh - 80px);
     padding: 50px 20px;
     background-color: #f8f9fa;
     box-sizing: border-box;
 }
 
-    
     .result-page-container h1 {
         font-size: 2.2rem;
         color: #343a40;
-        margin-bottom: 40px; 
+        margin-bottom: 40px;
         font-weight: 700;
     }
-
 
 .result-content-wrapper {
     display: flex;
@@ -28,9 +27,8 @@
     background-color: white;
     border-radius: 24px;
     box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
-    margin-bottom: 40px; 
+    margin-bottom: 40px;
 }
-
 
 .image-section {
     flex: 1;
@@ -46,7 +44,6 @@
     aspect-ratio: 3 / 4;
     object-fit: cover;
 }
-
 
 .details-section {
     flex: 1;
@@ -64,12 +61,11 @@
         border-bottom: 1px solid #dee2e6;
     }
 
-
 .summary-text {
     background-color: #f1f3f5;
     padding: 15px 20px;
     border-radius: 8px;
-    margin-bottom: 30px;
+    margin-bottom: 25px;
     font-size: 1.2rem;
     line-height: 1.6;
 }
@@ -83,10 +79,35 @@
     color: #495057;
 }
 
+.score-circle {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    border: 5px solid #0d6efd;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 30px auto;
+    background-color: #f8f9fa;
+}
+
+.score-number {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: #212529;
+    line-height: 1;
+}
+
+.score-unit {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #6c757d;
+}
 
 .back-button {
-    background-color: #0d6efd;
-    color: white;
+    background-color: #0d6efd; 
+    color: white; 
     border: none;
     padding: 14px 40px;
     border-radius: 8px;
@@ -102,8 +123,6 @@
         box-shadow: 0 6px 20px rgba(13, 110, 253, 0.4);
     }
 
-
-.result-page-container.error {
-    justify-content: center;
-    text-align: center;
+.result-page-container.error .back-button {
+    margin-top: 20px;
 }
