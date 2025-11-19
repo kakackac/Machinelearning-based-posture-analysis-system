@@ -25,3 +25,13 @@ export const predictPosture = (keypoints) =>
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ keypoints }),
   }).then((r) => r.json());
+
+export async function calibrate(frames) {
+  const res = await fetch("http://127.0.0.1:8000/calibrate", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({ frames }),
+  });
+  return res.json();
+}
+

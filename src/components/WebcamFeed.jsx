@@ -19,7 +19,7 @@ export default function WebcamFeed({ onPoseDetected }) {
     // 데이터셋과 동일하게 x,y,z,v 값 추출 후 전달
     pose.onResults((results) => {
       if (results.poseLandmarks) {
-        const keypoints = results.poseLandmarks.flatMap((p) => [p.x, p.y, p.z, p.visibility]);
+        const keypoints = results.poseLandmarks.flatMap((p) => [p.x, p.y, p.z]);
         onPoseDetected(keypoints);
       }
     });

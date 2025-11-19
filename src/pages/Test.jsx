@@ -2,95 +2,266 @@ import React, { useState, useRef } from "react";
 import WebcamFeed from "../components/WebcamFeed";
 import { predictPosture } from "../api";
 
+const CALIBRATE_URL = "http://localhost:8000/calibrate";
+
 export default function Test() {
-    const [posture, setPosture] = useState("측정 중...");
-    const bufferRef = useRef([]); // 최근 결과 버퍼
-    const MAX_BUFFER = 5;
+  const [phase, setPhase] = useState("idle");
 
-    const handleKeypoints = async (keypoints) => {
-        try { // FastAPI에 좌표 보내서 예측 결과 받기
-        const res = await predictPosture(keypoints);
+  // 캘리브레이션 상태
+  const [angles, setAngles] = useState({ shoulder: null, eye: null });
+  const [calibMsg, setCalibMsg] = useState("");
+  const stableStartRef = useRef(null);
+  const [stableSeconds, setStableSeconds] = useState(0);
+  const calibFramesRef = useRef([]);
+  const MAX_CALIB_FRAMES = 120;
 
-        // 최근 결과 버퍼에 추가
-        bufferRef.current.push(res);
-        if (bufferRef.current.length > MAX_BUFFER) {
-            bufferRef.current.shift();
-        }
+  const [posture, setPosture] = useState("측정 중...");
+  const bufferRef = useRef([]);
+  const MAX_BUFFER = 5;
 
-        // 최빈값(5개 예측 중 가장 많이 나온 라벨값 선택)으로 상태 업데이트
-        const freq = {};
-        bufferRef.current.forEach((r) => {
-            freq[r.label_code] = (freq[r.label_code] || 0) + 1;
-        });
+  // 소수점 첫째 자리 까지
+  const fmt = (v) =>
+    typeof v === "number" && Number.isFinite(v) ? v.toFixed(1) : "—";
 
-        const smoothedCode = Object.entries(freq).sort((a, b) => b[1] - a[1])[0][0];
-        const smoothedRes = bufferRef.current.find((r) => r.label_code == smoothedCode);
+  // x,y 좌표 추출
+  const getXY = (flat, idx) => {
+    const base = idx * 3;
+    const x = flat?.[base], y = flat?.[base + 1];
+    return Number.isFinite(x) && Number.isFinite(y) ? { x, y } : null;
+  };
 
-        // 결과 출력
-        setPosture(`${smoothedRes.label_name} - ${smoothedRes.suggestion}`);
-        } catch (e) {
-        setPosture("에러 발생");
-        }
-    };
+  // 각도 계산
+  const angleDeg = (p1, p2) => {
+    if (!p1 || !p2) return null;
+    const dx = p2.x - p1.x, dy = p2.y - p1.y;
+    let a = (Math.atan2(dy, dx) * 180) / Math.PI;
+    if (a < 0) a += 360;
+    return a;
+  };
 
-    return (
-        <div
-        style={{
-            minHeight: "100vh",
-            width : "100%",
-            backgroundColor: "var(--color-background)",
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            padding: "var(--padding-13xl)",
-        }}
-        >
-        <h1
-            style={{
-            fontSize: "var(--font-size-xxl)",
-            marginBottom: "var(--gap-13xl)",
-            color: "var(--color-black)",
-            fontWeight: "bold",
-            }}
-        >
-            실시간 자세 교정
-        </h1>
+  // 시작 버튼 클릭시 호출
+  const startCalibration = () => {
+    setPhase("calibrating");
+    setCalibMsg("");
+    setAngles({ shoulder: null, eye: null });
+    setStableSeconds(0);
+    stableStartRef.current = null;
+    calibFramesRef.current = [];
+  };
 
-        <div
-            style={{
-            borderRadius: "var(--br-xl)",
-            boxShadow: "0 8px 24px rgba(0,0,0,0.15)",
-            border: "4px solid var(--color-green-dark)",
-            overflow: "hidden",
-            backgroundColor: "var(--color-white)",
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            padding: "var(--padding-base)",
-            }}
-        >
-            <div
-            style={{
-                width: "640px",
-                height: "480px",
-                borderRadius: "var(--br-mini)",
-                overflow: "hidden",
-                marginBottom: "var(--gap-base)",
-            }}
-            >
-            <WebcamFeed onPoseDetected={handleKeypoints} />
-            </div>
+  // 키포인트 감지될 때마다 호출
+  const handleCalibration = async (flat) => {
+    const L_SH = 11, R_SH = 12, L_EYE = 2, R_EYE = 5, L_EAR = 7, R_EAR = 8;
 
-            <h2
-            style={{
-                fontSize: "var(--font-size-l)",
-                color: "var(--color-green-dark)",
-                fontWeight: "600",
-            }}
-            >
-            분석 결과: {posture}
-            </h2>
-        </div>
-        </div>
-    );
+    // 어깨: 왼 -> 오른
+    const lSh = getXY(flat, L_SH), rSh = getXY(flat, R_SH);
+    let shoulder = angleDeg(lSh, rSh);
+
+    // 눈: 왼 -> 오른, 없으면 귀로 대체
+    let lEye = getXY(flat, L_EYE), rEye = getXY(flat, R_EYE);
+    let eye = angleDeg(lEye, rEye);
+    if (eye === null) {
+      lEye = getXY(flat, L_EAR); rEye = getXY(flat, R_EAR);
+      eye = angleDeg(lEye, rEye);
     }
+
+    setAngles({ shoulder, eye });
+
+    if (shoulder === null || eye === null) {
+      stableStartRef.current = null;
+      setStableSeconds(0);
+      calibFramesRef.current = [];
+      return;
+    }
+
+    // 안정성 판정
+    const tol = 5; // 허용 오차
+    const shoulderOK = Math.abs(shoulder - 180) <= tol; // 어깨 수평에 가까운지
+    const eyeOK = Math.abs(eye - 180) <= tol; // 머리 수평에 가까운지
+    const now = performance.now();
+
+    if (shoulderOK && eyeOK) {
+      if (stableStartRef.current === null) {
+        // 안정 시작: 이전 프레임 버림
+        stableStartRef.current = now;
+        calibFramesRef.current = [];
+      }
+      // 3초 동안 유지
+      const sec = (now - stableStartRef.current) / 1000;
+      setStableSeconds(Math.min(3.1, sec));
+
+      // 안정 중에만 프레임 누적
+      calibFramesRef.current.push(flat);
+      if (calibFramesRef.current.length > MAX_CALIB_FRAMES)
+        calibFramesRef.current.shift();
+    } else {
+      stableStartRef.current = null;
+      setStableSeconds(0);
+      calibFramesRef.current = [];
+    }
+
+    // 3초 달성 시 서버 검증
+    if (stableStartRef.current && (now - stableStartRef.current) / 1000 >= 3) {
+      stableStartRef.current = null; // 중복 방지
+      setCalibMsg("캘리브레이션 검증 중...");
+      try {
+        const res = await fetch(CALIBRATE_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ frames: calibFramesRef.current }),
+        }).then((r) => r.json());
+
+        // console.log("CALIB STATS:", res.stats);
+
+        if (res?.pass) {
+          setCalibMsg("캘리브레이션 완료!");
+          setTimeout(() => setPhase("running"), 800); // 자세교정 모드
+        } else {
+          setCalibMsg("기준 불충족: 다시 정면을 맞춰주세요.");
+          setStableSeconds(0);
+          calibFramesRef.current = [];
+        }
+      } catch {
+        setCalibMsg("네트워크 불안정: 로컬 판정으로 진행합니다.");
+        setTimeout(() => setPhase("running"), 800);
+      }
+    }
+  };
+
+  const handleKeypoints = async (flat) => {
+    if (phase === "calibrating") return handleCalibration(flat);
+    if (phase !== "running") return;
+
+    const start = performance.now();
+    try {
+      // 서버에 자세 예측 요청
+      const res = await predictPosture(flat);
+      const end = performance.now();
+      // console.log("Frame delay:", (end - start).toFixed(2), "ms");
+
+      // 최근 결과 버퍼에 추가
+      bufferRef.current.push(res);
+      if (bufferRef.current.length > MAX_BUFFER) bufferRef.current.shift();
+
+      // 최빈값(5개 예측 중 가장 많이 나온 라벨값 선택)으로 상태 업데이트
+      const freq = {};
+      bufferRef.current.forEach((r) => {
+        freq[r.label_code] = (freq[r.label_code] || 0) + 1;
+      });
+      const smoothedCode = Object.entries(freq).sort((a, b) => b[1] - a[1])[0][0];
+      const smoothedRes = bufferRef.current.find(
+        (r) => String(r.label_code) === String(smoothedCode)
+      );
+
+      //결과 출력
+      setPosture(`${smoothedRes.label_name} - ${smoothedRes.suggestion}`);
+    } catch {
+      setPosture("에러 발생");
+    }
+  };
+
+  const containerStyle = {
+    minHeight: "100vh",
+    width: "100%",
+    backgroundColor: "var(--color-background)",
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "center",
+    padding: "var(--padding-13xl)",
+  };
+  const cardStyle = {
+    borderRadius: "var(--br-xl)",
+    boxShadow: "0 8px 24px rgba(0,0,0,0.15)",
+    border: "4px solid var(--color-green-dark)",
+    overflow: "hidden",
+    backgroundColor: "var(--color-white)",
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "center",
+    padding: "var(--padding-base)",
+  };
+
+  return (
+    <div style={containerStyle}>
+      <h1 style={{
+        fontSize: "var(--font-size-xxl)",
+        marginBottom: "var(--gap-13xl)",
+        color: "var(--color-black)",
+        fontWeight: "bold",
+      }}>
+        실시간 자세 교정
+      </h1>
+
+      {phase === "idle" && (
+        <div style={{ ...cardStyle, padding: "48px 64px", gap: "16px" }}>
+          <p style={{ fontSize: "var(--font-size-m)" }}>
+            시작 전에 캘리브레이션을 진행합니다. 버튼을 눌러주세요.
+          </p>
+          <button
+            onClick={startCalibration}
+            style={{
+              padding: "12px 20px",
+              borderRadius: "12px",
+              border: "none",
+              cursor: "pointer",
+              background: "var(--color-green-dark)",
+              color: "var(--color-white)",
+              fontWeight: 700,
+              fontSize: "var(--font-size-m)",
+            }}
+          >
+            캘리브레이션 시작
+          </button>
+        </div>
+      )}
+
+      {phase === "calibrating" && (
+        <div style={{ ...cardStyle, width: 680, paddingBottom: 24 }}>
+          <div style={{
+            width: "640px",
+            height: "480px",
+            borderRadius: "var(--br-mini)",
+            overflow: "hidden",
+            marginBottom: "var(--gap-base)",
+            position: "relative",
+          }}>
+            <WebcamFeed onPoseDetected={handleKeypoints} />
+          </div>
+
+          <h3 style={{ color: "var(--color-green-dark)", fontWeight: 700, marginBottom: 6 }}>
+            캘리브레이션 중…
+          </h3>
+          <p style={{ fontSize: 16, margin: "6px 0" }}>
+            어깨: <b>{fmt(angles.shoulder)}°</b> / 눈: <b>{fmt(angles.eye)}°</b>
+          </p>
+          <p style={{ fontSize: 15, color: "#555" }}>
+            두 각도를 모두 <b>180° </b>로 <b>3초</b>간 유지하세요.
+          </p>
+          <p style={{ marginTop: 8, fontWeight: 700, color: "#333" }}>
+            안정 시간: {fmt(stableSeconds)}초
+          </p>
+          {calibMsg && (
+            <p style={{ marginTop: 10, color: "#1a7f37", fontWeight: "bold" }}>{calibMsg}</p>
+          )}
+        </div>
+      )}
+
+      {phase === "running" && (
+        <div style={cardStyle}>
+          <div style={{
+            width: "640px",
+            height: "480px",
+            borderRadius: "var(--br-mini)",
+            overflow: "hidden",
+            marginBottom: "var(--gap-base)",
+          }}>
+            <WebcamFeed onPoseDetected={handleKeypoints} />
+          </div>
+          <h2 style={{ fontSize: "var(--font-size-l)", color: "var(--color-green-dark)", fontWeight: 600 }}>
+            분석 결과: {posture}
+          </h2>
+        </div>
+      )}
+    </div>
+  );
+}

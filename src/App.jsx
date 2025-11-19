@@ -1,4 +1,4 @@
-import { Routes, Route } from "react-router-dom";
+﻿import { Routes, Route } from "react-router-dom";
 import CommonLayout from "./components/layout/CommonLayout";
 import Home from "./pages/Home";
 import Live from "./pages/Live";
@@ -23,8 +23,7 @@ export default function App() {
     <Routes>
       <Route element={<CommonLayout />}>
         <Route path="/" element={<Home />} />
-        <Route path="/test" element={<Test />} />
-        <Route path="/live" element={<Live />} />
+        <Route path="/live" element={<Test />} />
         <Route path="/session/:sessionId" element={<SessionResult />} />
         <Route path="/session-list" element={<SessionResultList />} />
         <Route path="/photo" element={<Photo />} />
