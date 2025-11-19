@@ -139,3 +139,74 @@
     font-size: 14px;
     color: #888;
 }
+
+.category-title {
+  margin-top: 40px;
+  font-size: 1.4rem;
+  font-weight: bold;
+  color: #333;
+  border-left: 5px solid #8BC34A;
+  padding-left: 10px;
+  margin-bottom: 15px;
+}
+
+/* 업적 카드 기본 스타일 */
+.achievement-card {
+  border-radius: 12px;
+  padding: 15px;
+  text-align: center;
+  transition: all 0.3s ease;
+  border: 1px solid #ddd;
+}
+
+/* 달성한 업적 - 반짝이 효과 */
+.achievement-card.achieved {
+  background: linear-gradient(135deg, #E8F5E9, #D8E9E4);
+  border: 2px solid #A0C4A8;
+  box-shadow: 0 4px 12px rgba(168, 216, 185, 0.4);
+  animation: softGlow 2.5s infinite alternate;
+}
+
+@keyframes glow {
+  0% { box-shadow: 0 0 5px #f5b025; }
+  100% { box-shadow: 0 0 20px #f5b025; }
+}
+
+/* 잠금된 업적 - 회색 비활성화 */
+.achievement-card.locked {
+  background: #f4f4f4;
+  color: #999;
+  opacity: 0.7;
+  border: 1px dashed #ccc;
+}
+
+.achievement-card.locked .card-icon {
+  color: #bbb;
+}
+
+.card-icon {
+  font-size: 1.8rem;
+  margin-bottom: 10px;
+}
+
+.achievement-card.achieved .card-icon {
+  color: #f5b025;
+}
+
+/* 카테고리 제목 */
+.category-title {
+  margin-top: 40px;
+  font-size: 1.4rem;
+  font-weight: bold;
+  color: #333;
+  border-left: 5px solid #8BC34A;
+  padding-left: 10px;
+  margin-bottom: 15px;
+}
+
+.achievements-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 20px;
+}
+

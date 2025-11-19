@@ -104,3 +104,16 @@
     .menu-item:hover {
         background-color: #f8f9fa;
     }
+
+.logout-button {
+  width: 100%;
+  background: none;
+  border: none;
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.logout-button:hover {
+  background-color: #f8f9fa;
+}

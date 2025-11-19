@@ -1,6 +1,7 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import WebcamFeed from "../components/WebcamFeed";
 import { predictPosture } from "../api";
+import { supabase } from "../supabase";
 
 const CALIBRATE_URL = "http://localhost:8000/calibrate";
 

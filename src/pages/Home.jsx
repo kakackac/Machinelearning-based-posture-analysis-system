@@ -13,7 +13,7 @@ import circle_10 from "../assets/images/circle_10.png";
 import realtimeIcon from "../assets/images/realtime.png";
 import photoIcon from "../assets/images/photo.png";
 import reportIcon from "../assets/images/report.png";
-
+import { useAuth } from "../store/AuthContext";
 /* ===== 레이아웃 ===== */
 const Wrapper = styled.div`
   min-height: 100vh;
@@ -242,7 +242,7 @@ const DimNote = styled.p`
 
 export default function Home() {
   const navigate = useNavigate();
-
+  const { isAuthed } = useAuth();
   /* ======= Home에서만 스크롤바 숨기기 ======= */
   useEffect(() => {
     const prevHtmlOverflow = document.documentElement.style.overflow;
@@ -377,7 +377,14 @@ export default function Home() {
                 <FBRightTop><b>✓</b> 잘못된 자세 실시간 탐지/알림</FBRightTop>
                 <FBRightBottom><b>✓</b> 자세 습관 개선으로 편안함</FBRightBottom>
               </div>
-              <StartButton onClick={() => navigate("/live")}>실시간 분석 시작하기</StartButton>
+              <StartButton
+                onClick={() => {
+                  if (isAuthed) navigate("/live");
+                  else navigate("/login?redirect=/live");
+                }}
+  >
+                실시간 분석 시작하기
+              </StartButton>
             </FirstContainer>
           </Inner>
 
@@ -440,7 +447,14 @@ export default function Home() {
                   <MiniMeter ratio={ratio}><span /></MiniMeter>
                   <DimNote>{doneMin}분 / {goalMin}분</DimNote>
 
-                  <CTA onClick={() => navigate("/live")}>지금 바로 바른 자세 시작하기</CTA>
+                  <CTA
+                  onClick={() => {
+                    if (isAuthed) navigate("/live");
+                    else navigate("/login?redirect=/live");
+                  }}
+  >
+                   지금 바로 바른 자세 시작하기
+                 </CTA>
                 </SideCard>
               </div>
             </ThirdContainer>
