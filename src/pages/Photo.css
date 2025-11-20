@@ -5,7 +5,7 @@
     justify-content: center;
     min-height: calc(100vh - 80px); 
     padding: 40px;
-    background-color: #f8f9fa;
+    background-color: var(--color-background);
     box-sizing: border-box;
 }
 
@@ -21,7 +21,7 @@
     width: 100%;
     aspect-ratio: 16 / 10; 
     background-color: #ffffff;
-    border: 3px dashed #e0e0e0;
+    border: 3px dashed var(--color-green-dark);
     border-radius: 24px;
     transition: all 0.3s ease-in-out;
     overflow: hidden; 
@@ -34,7 +34,7 @@
     }
 
         .upload-box:not(:has(.preview-container)):hover {
-            border-color: #0d6efd;
+            border-color: var(--color-green-main);
             transform: scale(1.01);
         }
 
