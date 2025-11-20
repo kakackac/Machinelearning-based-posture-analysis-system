@@ -30,8 +30,8 @@ export default function WebcamFeed({ onPoseDetected }) {
         onFrame: async () => {
           await pose.send({ image: webcamRef.current.video });
         },
-        width: 512,
-        height: 512,
+        width: 640,
+        height: 480,
       });
       cameraRef.current.start();
     }
@@ -39,8 +39,8 @@ export default function WebcamFeed({ onPoseDetected }) {
 
   return <Webcam ref={webcamRef} mirrored={true}
     style={{
-    width: "640px",     
-    height: "480px",  
+    width: "100%",     
+    height: "100%",  
     objectFit: "cover",  
     borderRadius: "var(--br-mini)"
   }} />; 

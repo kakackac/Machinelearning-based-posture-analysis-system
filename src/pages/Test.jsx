@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from "react";
 import WebcamFeed from "../components/WebcamFeed";
 import { predictPosture } from "../api";
 import { supabase } from "../supabase";
+import overlayImage from "../assets/images/overlay.png";
 
 const CALIBRATE_URL = "http://localhost:8000/calibrate";
 
@@ -227,6 +228,19 @@ export default function Test() {
             position: "relative",
           }}>
             <WebcamFeed onPoseDetected={handleKeypoints} />
+            <img
+              src={overlayImage}
+              alt="바른 자세 가이드라인"
+              style={{
+                position: "absolute",
+                top: 0,
+                left: 0,
+                width: "100%",
+                height: "100%",
+                objectFit: "contain",
+                opacity: 0.5,
+                zIndex: 10,
+              }} />
           </div>
 
           <h3 style={{ color: "var(--color-green-dark)", fontWeight: 700, marginBottom: 6 }}>
@@ -248,15 +262,30 @@ export default function Test() {
       )}
 
       {phase === "running" && (
-        <div style={cardStyle}>
+        <div style={{ ...cardStyle, width: 680, paddingBottom: 24 }}>
           <div style={{
             width: "640px",
             height: "480px",
             borderRadius: "var(--br-mini)",
             overflow: "hidden",
             marginBottom: "var(--gap-base)",
+            position: "relative"
           }}>
             <WebcamFeed onPoseDetected={handleKeypoints} />
+            <img
+              src={overlayImage}
+              alt="바른 자세 가이드라인"
+              style={{
+                position: "absolute",
+                top: 0,
+                left: 0,
+                width: "100%",
+                height: "100%",
+                objectFit: "contain",
+                opacity: 0.5,
+                zIndex: 10,
+              }} />
+            
           </div>
           <h2 style={{ fontSize: "var(--font-size-l)", color: "var(--color-green-dark)", fontWeight: 600 }}>
             분석 결과: {posture}
