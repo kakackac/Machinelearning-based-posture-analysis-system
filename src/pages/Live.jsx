@@ -8,6 +8,7 @@ import {
   makePrediction,
 } from "../featureUtils";
 import { supabase } from "../supabaseClient";
+import { useAuth } from "../store/AuthContext";
 import "./Live.css";
 
 // 초를 MM:SS 형식으로 변환하는 헬퍼 함수
@@ -33,6 +34,7 @@ const generateDefaultSessionName = () => {
 export default function Live() {
   // --- Refs and State ---
   const navigate = useNavigate();
+  const { user } = useAuth();
   const videoRef = useRef(null);
   const canvasRef = useRef(null);
   const [poseLandmarker, setPoseLandmarker] = useState(null);
@@ -252,6 +254,7 @@ export default function Live() {
           duration_seconds: sessionPredictions.length,
           session_name: generateDefaultSessionName(),
           score: score, // Add the calculated score here
+          user_id: user.id,
         })
         .select()
         .single();
