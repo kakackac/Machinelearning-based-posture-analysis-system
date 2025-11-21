@@ -1,7 +1,7 @@
 import { NavLink, useNavigate, useLocation } from "react-router-dom";
 import styled from "styled-components";
 import { useAuth } from "../store/AuthContext";
-import logoImg from "../assets/images/logo.png";
+import logoImg from "../assets/images/logo.png"; // ← 로고 이미지 경로 추가
 
 const Header = styled.header`
   background: var(--color-white);
@@ -16,6 +16,8 @@ const Header = styled.header`
   align-items: center;
   justify-content: space-between;
   padding: 0 16px;
+  font-family: var(--font-main, "Pretendard", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif);
+  font-weight: 500;
 `;
 
 const LogoWrap = styled.div`
@@ -121,11 +123,13 @@ export default function NavBar() {
               padding: "8px 12px",
               borderRadius: 999,
               cursor: "pointer",
-              fontWeight: 600,
+              fontWeight: 500,
+              fontFamily: "var(--font-main, 'Pretendard', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif)"
             }}
-          >
-            로그아웃
+            >
+          로그아웃
           </button>
+
         )}
       </Nav>
     </Header>
