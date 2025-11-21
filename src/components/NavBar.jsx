@@ -1,6 +1,7 @@
 import { NavLink, useNavigate, useLocation } from "react-router-dom";
 import styled from "styled-components";
 import { useAuth } from "../store/AuthContext";
+import logoImg from "../assets/images/logo.png";
 
 const Header = styled.header`
   background: var(--color-white);
@@ -17,12 +18,22 @@ const Header = styled.header`
   padding: 0 16px;
 `;
 
-const LogoButton = styled.button`
-  background: none;
-  border: none;
-  font-size: 18px;
-  font-weight: 700;
+const LogoWrap = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 8px;
   cursor: pointer;
+`;
+
+const LogoImage = styled.img`
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+`;
+
+const LogoText = styled.span`
+  font-size: 20px;
+  font-weight: 700;
 `;
 
 const Nav = styled.nav`
@@ -43,8 +54,8 @@ const StyledLink = styled(NavLink)`
 `;
 
 const CTAButton = styled.button`
-  background: transparent; 
-  color: #111;          
+  background: transparent;
+  color: #111;
   border: none;
   padding: 6px 8px;
   border-radius: 8px;
@@ -87,27 +98,35 @@ export default function NavBar() {
 
   return (
     <Header>
-      <LogoButton onClick={goLogo}>로고</LogoButton>
+      <LogoWrap onClick={goLogo}>
+        <LogoImage src={logoImg} alt="logo" />
+        <LogoText>로고</LogoText>
+      </LogoWrap>
+
       <Nav>
         <StyledLink to="/live" onClick={guard("/live")}>실시간 자세교정</StyledLink>
         <StyledLink to="/photo" onClick={guard("/photo")}>사진 분석</StyledLink>
         <StyledLink to="/report" onClick={guard("/report")}>리포트</StyledLink>
         <StyledLink to="/chatbot" onClick={guard("/chatbot")}>챗봇</StyledLink>
-        <StyledLink to="/rank" onClick={guard("/rank")}>업적</StyledLink>
+        <StyledLink to="/rank" onClick={guard("/rank")}>배지</StyledLink>
 
         <CTAButton onClick={handleMy}>{isAuthed ? "마이페이지" : "로그인"}</CTAButton>
-{isAuthed && (
-  <button
-    onClick={logout}
-    style={{
-      background: "#111", color: "#fff",
-      border: "none", padding: "8px 12px",
-      borderRadius: 999, cursor: "pointer", fontWeight: 600
-    }}
-  >
-    로그아웃
-  </button>
-)}
+        {isAuthed && (
+          <button
+            onClick={logout}
+            style={{
+              background: "#111",
+              color: "#fff",
+              border: "none",
+              padding: "8px 12px",
+              borderRadius: 999,
+              cursor: "pointer",
+              fontWeight: 600,
+            }}
+          >
+            로그아웃
+          </button>
+        )}
       </Nav>
     </Header>
   );

@@ -229,31 +229,25 @@ export default function RankPage() {
 
       {/* ✅ 카테고리별 업적 */}
       <section className="achievements-section">
-        <h2>업적 달성 현황</h2>
-        {achievementCategories.map((group, idx) => (
-          <div key={idx} className="achievement-category">
-            <h3 className="category-title">{group.category}</h3>
-            <div className="achievements-grid">
-              {group.achievements.map((item, i) => (
-                <div
-                  key={i}
-                  className={`achievement-card ${
-                    item.achieved ? "achieved" : "locked"
-                  }`}
-                >
-                  <div className="card-header">
-                    <div className="card-icon">
-                      {item.achieved ? item.icon : <FaLock />}
-                    </div>
-                    <h4>{item.title}</h4>
-                  </div>
-                  <p className="card-description">{item.description}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        ))}
-      </section>
+      <h2>배지 달성 현황</h2>
+      <div className="achievements-grid">
+      {achievementCategories.flatMap(group => group.achievements).map((item, i) => (
+      <div
+        key={i}
+        className={`achievement-card ${item.achieved ? "achieved" : "locked"}`}
+      >
+      <div className="card-header">
+      <div className="card-icon">
+                  {item.achieved ? item.icon : <FaLock />}
+      </div>
+      <h4>{item.title}</h4>
+      </div>
+        <p className="card-description">{item.description}</p>
+      </div>
+    ))}
+  </div>
+</section>
+
     </div>
   );
 }

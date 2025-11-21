@@ -403,12 +403,12 @@ export default function Home() {
                 <FeatureCard>
                   <img src={photoIcon} alt="사진 분석" />
                   <h3>사진 분석</h3>
-                  <p>한 장의 사진으로<br/>자세 개선 포인트를 진단합니다</p>
+                  <p>한 장의 사진으로<br/>자세 개선 포인트를<br/>진단합니다</p>
                 </FeatureCard>
                 <FeatureCard>
                   <img src={reportIcon} alt="리포트" />
-                  <h3>리포트 & 피드백</h3>
-                  <p>점수와 분석 결과를 통해<br/>자세 습관을 개선할 수 있습니다</p>
+                  <h3>리포트 <br/>& <br/>피드백</h3>
+                  <p>점수와 분석 결과를<br/>통해 자세 습관을<br/>개선할 수 있습니다</p>
                 </FeatureCard>
               </CardWrapper>
             </SecondContainer>
