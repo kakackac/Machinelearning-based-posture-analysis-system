@@ -22,7 +22,14 @@ export default function PhotoResult() {
 
     return (
         <div className="result-page-container">
-            <h1>사진 분석 결과</h1>
+            <h1 style={{
+        fontSize: "var(--font-size-xxl)",
+        marginBottom: "var(--gap-13xl)",
+        color: "var(--color-black)",
+        fontWeight: "bold",
+      }}>
+        사진 분석 결과
+      </h1>
 
             <div className="result-content-wrapper">
                 <div className="image-section">
