@@ -10,6 +10,11 @@ import {
   FaLock,
 } from "react-icons/fa";
 import { supabase } from "../supabase";
+import starIcon from "../assets/images/icon_0_2.png";
+import chatIcon from "../assets/images/icon_1_2.png";
+import calendarIcon from "../assets/images/icon_1_1.png";
+import cameraIcon from "../assets/images/icon_1_0.png";
+
 
 async function getUserStats() {
   const {
@@ -86,7 +91,7 @@ export default function RankPage() {
       category: "첫 시작",
       achievements: [
         {
-          icon: <FaStar />,
+          icon: <img src={starIcon} alt="star" className="badge-icon" />,
           title: "첫 시작",
           description: "첫 자세 측정 완료",
           achieved: totalTime >= 1 ? true : false,
@@ -97,37 +102,37 @@ export default function RankPage() {
       category: "누적 시간",
       achievements: [
         {
-          icon: <FaTrophy />,
+          icon: <img src={starIcon} alt="good5" className="badge-icon" />,
           title: "좋은 자세 5분",
           description: "5분 동안 좋은 자세 80점 이상 유지",
           achieved: totalTime >= 300 ? true : false,
         },
         {
-          icon: <FaTrophy />,
+          icon: <img src={starIcon} alt="good10" className="badge-icon" />,
           title: "좋은 자세 10분",
           description: "10분 동안 좋은 자세 80점 이상 유지",
           achieved: totalTime >= 600 ? true : false,
         },
         {
-          icon: <FaTrophy />,
+          icon: <img src={starIcon} alt="good30" className="badge-icon" />,
           title: "좋은 자세 30분",
           description: "30분 동안 좋은 자세 80점 이상 유지",
           achieved: totalTime >= 1800 ? true : false,
         },
         {
-          icon: <FaTrophy />,
+          icon: <img src={starIcon} alt="good3h" className="badge-icon" />,
           title: "좋은 자세 3시간",
           description: "3시간 동안 좋은 자세 80점 이상 유지",
           achieved: totalTime >= 10800 ? true : false,
         },
         {
-          icon: <FaTrophy />,
+          icon: <img src={starIcon} alt="good10h" className="badge-icon" />,
           title: "좋은 자세 10시간",
           description: "10시간 동안 좋은 자세 80점 이상 유지",
           achieved: totalTime >= 36000 ? true : false,
         },
         {
-          icon: <FaTrophy />,
+          icon: <img src={starIcon} alt="good30h" className="badge-icon" />,
           title: "좋은 자세 30시간",
           description: "30시간 동안 좋은 자세 80점 이상 유지",
           achieved: totalTime >= 108000 ? true : false,
@@ -138,31 +143,31 @@ export default function RankPage() {
       category: "꾸준함",
       achievements: [
         {
-          icon: <FaClock />,
+          icon: <img src={calendarIcon} alt="3days" className="badge-icon" />,
           title: "꾸준함의 시작",
           description: "3일 연속 자세 교정",
           achieved: consecutiveUse >= 3 ? true : false,
         },
         {
-          icon: <FaClock />,
+          icon: <img src={calendarIcon} alt="7days" className="badge-icon" />,
           title: "꾸준함",
           description: "7일 연속 자세 교정",
           achieved: consecutiveUse >= 7 ? true : false,
         },
         {
-          icon: <FaClock />,
+          icon: <img src={calendarIcon} alt="15days" className="badge-icon" />,
           title: "한결같음",
           description: "보름 연속 자세 교정",
           achieved: consecutiveUse >= 15 ? true : false,
         },
         {
-          icon: <FaClock />,
+          icon: <img src={calendarIcon} alt="30days" className="badge-icon" />,
           title: "교정 루틴 시작",
           description: "한달 연속 자세 교정",
           achieved: consecutiveUse >= 30 ? true : false,
         },
         {
-          icon: <FaClock />,
+          icon: <img src={calendarIcon} alt="90days" className="badge-icon" />,
           title: "교정 루틴 완성",
           description: "3개월 연속 자세 교정",
           achieved: consecutiveUse >= 90 ? true : false,
@@ -174,25 +179,25 @@ export default function RankPage() {
       category: "사진 분석",
       achievements: [
         {
-          icon: <FaCamera />,
+          icon: <img src={cameraIcon} alt="photo1" className="badge-icon" />,
           title: "첫 사진",
           description: "사진 분석 1회 달성",
           achieved: totalPicture >= 1 ? true : false,
         },
         {
-          icon: <FaCamera />,
+          icon: <img src={cameraIcon} alt="photo10" className="badge-icon" />,
           title: "사진 분석 10회",
           description: "사진 분석 10회 달성",
           achieved: totalPicture >= 10 ? true : false,
         },
         {
-          icon: <FaCamera />,
+          icon: <img src={cameraIcon} alt="photo130" className="badge-icon" />,
           title: "사진 분석 고수",
           description: "사진 분석 30회 이상",
           achieved: totalPicture >= 30 ? true : false,
         },
         {
-          icon: <FaCamera />,
+          icon: <img src={cameraIcon} alt="photo50" className="badge-icon" />,
           title: "사진 분석왕",
           description: "사진 분석 50회 이상",
           achieved: totalPicture >= 50 ? true : false,
@@ -209,7 +214,7 @@ export default function RankPage() {
           achieved: false,
         },
         {
-          icon: <FaComments />,
+          icon: <img src={cameraIcon} alt="photo50" className="badge-icon" />,
           title: "첫 채팅",
           description: "챗봇과의 첫 대화",
           achieved: false,
