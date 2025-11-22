@@ -164,8 +164,8 @@
 
 /* 달성한 업적 - 반짝이 효과 */
 .achievement-card.achieved {
-  background: linear-gradient(135deg, #E8F5E9, #D8E9E4);
-  border: 2px solid #A0C4A8;
+  background: #ffffff;
+  border: 2px solid #ffffff;
   box-shadow: 0 4px 12px rgba(168, 216, 185, 0.4);
   animation: softGlow 2.5s infinite alternate;
 }

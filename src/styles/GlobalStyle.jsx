@@ -17,6 +17,13 @@ export default createGlobalStyle`
     font-style: normal;
 }
 @font-face {
+    font-family: 'Juache';
+    src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_one@1.0/BMJUA.woff') format('woff');
+    font-weight: normal;
+    font-display: swap;
+}
+
+@font-face {
       font-family: "UhBeeSeulvely";
       src: url("https://fastly.jsdelivr.net/gh/projectnoonnu/noonfonts_five@.2.0/UhBeeSeulvely.woff")
         format("woff");

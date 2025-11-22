@@ -42,8 +42,8 @@ const LogoImage = styled.img`
 
 const LogoText = styled.span`
   font-size: 20px;
-  font-weight: 700; /* 로고만 강조 */
-  font-family: ${FONT_FAMILY};
+  font-weight: normal;
+  font-family: 'Juache', var(--font-main, 'Pretendard', sans-serif);
 `;
 
 const Nav = styled.nav`
@@ -128,7 +128,7 @@ export default function NavBar() {
     <Header>
       <LogoWrap onClick={goLogo}>
         <LogoImage src={logoImg} alt="logo" />
-        <LogoText>로고</LogoText>
+        <LogoText>바자길</LogoText>
       </LogoWrap>
 
       <Nav>
