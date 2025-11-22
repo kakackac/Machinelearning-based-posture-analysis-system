@@ -135,12 +135,6 @@ export default function PhotoPage() {
         throw new Error("이미지 업로드 중 오류가 발생했습니다.");
       }
 
-      // (필요하면 여기서 signed URL 생성해서 FastAPI로 보낼 수 있음)
-      // const { data: signedUrlData } = await supabase.storage
-      //   .from("picture_pose")
-      //   .createSignedUrl(filePath, 60 * 60);
-      // const imageUrl = signedUrlData.signedUrl;
-
       // 4. FastAPI에 분석 요청 (keypoints만 전송해도 됨)
       const response = await fetch("http://localhost:8000/predict", {
         method: "POST",
@@ -169,8 +163,6 @@ export default function PhotoPage() {
 
       if (insertError) {
         console.error("DB 저장 오류:", insertError);
-        // 저장 실패해도 사용자 화면은 계속 진행할지, 막을지는 선택 사항
-        // 여기서는 그냥 콘솔만 찍고 진행합니다.
       }
 
       // 6. 결과 페이지로 이동
