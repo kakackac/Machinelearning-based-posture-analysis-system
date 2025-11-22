@@ -10,8 +10,19 @@ export default function WebcamFeed({ onPoseDetected, stopSignal }) {
 
   useEffect(() => {
     if (stopSignal) {
-      if (cameraRef.current) cameraRef.current.stop();
-      return;
+      // ★ 카메라 종료
+      if (cameraRef.current) {
+        try { cameraRef.current.stop(); } catch {}
+        cameraRef.current = null;     // ★ 초기화
+      }
+
+      // ★ Mediapipe 포즈 종료
+      if (poseRef.current) {
+        try { poseRef.current.close && poseRef.current.close(); } catch {}
+        poseRef.current = null;       // ★ 초기화
+      }
+
+      return; // ★ 여기서 끝내야 다시 초기화 가능
     }
 
     const pose = new Pose({
@@ -35,6 +46,9 @@ export default function WebcamFeed({ onPoseDetected, stopSignal }) {
     if (webcamRef.current && webcamRef.current.video) {
       cameraRef.current = new cam.Camera(webcamRef.current.video, {
         onFrame: async () => {
+
+            if (!webcamRef.current || !webcamRef.current.video) return;
+            if (!poseRef.current) return;
             await poseRef.current.send({ image: webcamRef.current.video });
           
         },
