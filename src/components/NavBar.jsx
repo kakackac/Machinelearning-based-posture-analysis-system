@@ -1,7 +1,12 @@
 import { NavLink, useNavigate, useLocation } from "react-router-dom";
 import styled from "styled-components";
 import { useAuth } from "../store/AuthContext";
-import logoImg from "../assets/images/logo.png"; // ← 로고 이미지 경로 추가
+import logoImg from "../assets/images/logo.png"; // 로고 이미지 경로
+
+// ✅ 공통 폰트/굵기 토큰
+const FONT_FAMILY =
+  "var(--font-main, 'Pretendard', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif)";
+const FONT_WEIGHT = 500;
 
 const Header = styled.header`
   background: var(--color-white);
@@ -16,8 +21,10 @@ const Header = styled.header`
   align-items: center;
   justify-content: space-between;
   padding: 0 16px;
-  font-family: var(--font-main, "Pretendard", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif);
-  font-weight: 500;
+
+  /* ✅ 네비 전체 기본 폰트 통일 */
+  font-family: ${FONT_FAMILY};
+  font-weight: ${FONT_WEIGHT};
 `;
 
 const LogoWrap = styled.div`
@@ -35,13 +42,16 @@ const LogoImage = styled.img`
 
 const LogoText = styled.span`
   font-size: 20px;
-  font-weight: 700;
+  font-weight: 700; /* 로고만 강조 */
+  font-family: ${FONT_FAMILY};
 `;
 
 const Nav = styled.nav`
   display: flex;
   gap: 16px;
   align-items: center;
+  font-family: ${FONT_FAMILY};
+  font-weight: ${FONT_WEIGHT};
 `;
 
 const StyledLink = styled(NavLink)`
@@ -49,6 +59,9 @@ const StyledLink = styled(NavLink)`
   color: #111;
   padding: 6px 8px;
   border-radius: 8px;
+  font-family: ${FONT_FAMILY};
+  font-weight: ${FONT_WEIGHT};
+  font-size: 14px;
 
   &.active {
     border-bottom: none;
@@ -62,7 +75,25 @@ const CTAButton = styled.button`
   padding: 6px 8px;
   border-radius: 8px;
   cursor: pointer;
-  font-weight: 600;
+
+  /* ✅ 마이페이지도 메뉴와 완전 동일 */
+  font-family: ${FONT_FAMILY};
+  font-weight: ${FONT_WEIGHT};
+  font-size: 14px;
+`;
+
+const LogoutButton = styled.button`
+  background: #111;
+  color: #fff;
+  border: none;
+  padding: 8px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+
+  /* ✅ 로그아웃도 동일 폰트 */
+  font-family: ${FONT_FAMILY};
+  font-weight: ${FONT_WEIGHT};
+  font-size: 14px;
 `;
 
 export default function NavBar() {
@@ -93,11 +124,6 @@ export default function NavBar() {
     }
   };
 
-  const handleSignup = (e) => {
-    e.preventDefault();
-    toWithRedirect("/signup", pathname);
-  };
-
   return (
     <Header>
       <LogoWrap onClick={goLogo}>
@@ -106,32 +132,29 @@ export default function NavBar() {
       </LogoWrap>
 
       <Nav>
-        <StyledLink to="/live" onClick={guard("/live")}>실시간 자세교정</StyledLink>
-        <StyledLink to="/photo" onClick={guard("/photo")}>사진 분석</StyledLink>
-        <StyledLink to="/report" onClick={guard("/report")}>리포트</StyledLink>
-        <StyledLink to="/chatbot" onClick={guard("/chatbot")}>챗봇</StyledLink>
-        <StyledLink to="/rank" onClick={guard("/rank")}>배지</StyledLink>
+        <StyledLink to="/live" onClick={guard("/live")}>
+          실시간 자세교정
+        </StyledLink>
+        <StyledLink to="/photo" onClick={guard("/photo")}>
+          사진 분석
+        </StyledLink>
+        <StyledLink to="/report" onClick={guard("/report")}>
+          리포트
+        </StyledLink>
+        <StyledLink to="/chatbot" onClick={guard("/chatbot")}>
+          챗봇
+        </StyledLink>
+        <StyledLink to="/rank" onClick={guard("/rank")}>
+          배지
+        </StyledLink>
 
-        <CTAButton onClick={handleMy}>{isAuthed ? "마이페이지" : "로그인"}</CTAButton>
-        {isAuthed && (
-          <button
-            onClick={logout}
-            style={{
-              background: "#111",
-              color: "#fff",
-              border: "none",
-              padding: "8px 12px",
-              borderRadius: 999,
-              cursor: "pointer",
-              fontWeight: 500,
-              fontFamily: "var(--font-main, 'Pretendard', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif)"
-            }}
-            >
-          로그아웃
-          </button>
+        <CTAButton onClick={handleMy}>
+          {isAuthed ? "마이페이지" : "로그인"}
+        </CTAButton>
 
-        )}
+        {isAuthed && <LogoutButton onClick={logout}>로그아웃</LogoutButton>}
       </Nav>
     </Header>
   );
 }
+

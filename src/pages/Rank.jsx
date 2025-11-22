@@ -52,20 +52,34 @@ export default function RankPage() {
   const [totalTime, setTotalTime] = useState(0);
   const [consecutiveUse, setConsecutiveUse] = useState(0);
   const [totalPicture, setTotalPicture] = useState(0);
+  const [newAchievementItem, setNewAchievementItem] = useState(null);
+  const [achievedList, setAchievedList] = useState([]);
+;
 
   useEffect(() => {
-    (async () => {
-      try {
-        const stats = await getUserStats();
-        setConsecutiveUse(stats.consecutive_visit);
-        setTotalPicture(stats.total_picture_use);
-        setTotalTime(stats.total_good_time);
-        console.log("유저 통계:", stats);
-      } catch (err) {
-        console.error("에러 발생:", err.message);
-      }
-    })();
-  }, []);
+  // 모든 업적을 1차원 배열로 만들기
+  const allItems = achievementCategories.flatMap(group => group.achievements);
+
+  // 달성한 업적만 필터
+  const unlockedItems = allItems.filter(item => item.achieved);
+
+  // "이번 렌더에서 새로 달성된 업적" 추출
+  const newlyUnlocked = unlockedItems.filter(
+    item => !achievedList.includes(item.title)
+  );
+
+  if (newlyUnlocked.length > 0) {
+    setNewAchievementItem(newlyUnlocked[0]);  // ✅ 아이콘 포함 객체 저장
+
+    setTimeout(() => {
+      setNewAchievementItem(null);
+    }, 3000);
+  }
+
+  // 다음 비교를 위해 title 목록 저장
+  setAchievedList(unlockedItems.map(item => item.title));
+}, [totalTime, totalPicture, consecutiveUse]);
+
 
   const achievementCategories = [
     {
@@ -247,6 +261,17 @@ export default function RankPage() {
     ))}
   </div>
 </section>
+    {newAchievementItem && (
+  <div className="achievement-popup">
+    <div className="popup-icon">
+      {newAchievementItem.icon}
+    </div>
+    <div className="popup-text">
+      <strong>{newAchievementItem.title}</strong> 업적 달성!
+      <div className="popup-desc">{newAchievementItem.description}</div>
+    </div>
+  </div>
+)}
 
     </div>
   );
