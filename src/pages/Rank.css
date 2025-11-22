@@ -152,17 +152,20 @@
 
 /* 업적 카드 기본 스타일 */
 .achievement-card {
-  border-radius: 12px;
-  padding: 15px;
-  text-align: center;
-  transition: all 0.3s ease;
-  border: 1px solid #ddd;
+  background-color: #ffffff;
+  border: 1px solid #e9ecef;
+  border-radius: 16px;
+  padding: 35px;              
+  min-height: 180px;          
+  box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+  transition: transform 0.2s, box-shadow 0.2s;
 }
+
 
 /* 달성한 업적 - 반짝이 효과 */
 .achievement-card.achieved {
-  background: linear-gradient(135deg, #E8F5E9, #D8E9E4);
-  border: 2px solid #A0C4A8;
+  background: #ffffff;
+  border: 2px solid #ffffff;
   box-shadow: 0 4px 12px rgba(168, 216, 185, 0.4);
   animation: softGlow 2.5s infinite alternate;
 }
@@ -204,9 +207,9 @@
   margin-bottom: 15px;
 }
 
-.achievements-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 20px;
+.badge-icon {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  border-radius: 8px;
 }
-

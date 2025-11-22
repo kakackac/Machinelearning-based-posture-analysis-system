@@ -162,6 +162,8 @@ export default function Test() {
     }
   };
 
+  const [showStopModal, setShowStopModal] = useState(false);
+
   const containerStyle = {
     minHeight: "100vh",
     width: "100%",
@@ -227,7 +229,8 @@ export default function Test() {
             marginBottom: "var(--gap-base)",
             position: "relative",
           }}>
-            <WebcamFeed onPoseDetected={handleKeypoints} />
+            <WebcamFeed onPoseDetected={handleKeypoints} stopSignal={!(phase === "calibrating" || phase === "running")} />
+
             <img
               src={overlayImage}
               alt="바른 자세 가이드라인"
@@ -271,7 +274,8 @@ export default function Test() {
             marginBottom: "var(--gap-base)",
             position: "relative"
           }}>
-            <WebcamFeed onPoseDetected={handleKeypoints} />
+            <WebcamFeed onPoseDetected={handleKeypoints} stopSignal={!(phase === "calibrating" || phase === "running")} />
+
             <img
               src={overlayImage}
               alt="바른 자세 가이드라인"
@@ -290,8 +294,100 @@ export default function Test() {
           <h2 style={{ fontSize: "var(--font-size-l)", color: "var(--color-green-dark)", fontWeight: 600 }}>
             분석 결과: {posture}
           </h2>
+
+          
+          <button
+            onClick={() => setShowStopModal(true)}
+            style={{
+              marginTop: 16,
+              padding: "10px 18px",
+              borderRadius: "12px",
+              background: "#EE0000",
+              color: "white",
+              fontWeight: 600,
+              border: "none",
+              cursor: "pointer",
+            }}
+          >
+            분석 중단
+          </button>
+
         </div>
       )}
+
+      {/* 중단 확인 모달 */}
+      {showStopModal && (
+        <div
+          style={{
+            position: "fixed",
+            top: 0, left: 0, right: 0, bottom: 0,
+            background: "rgba(0,0,0,0.5)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            zIndex: 999,
+          }}
+        >
+          <div
+            style={{
+              background: "white",
+              padding: "24px 30px",
+              borderRadius: "12px",
+              width: "360px",
+              textAlign: "center",
+              boxShadow: "0 6px 20px rgba(0,0,0,0.2)",
+            }}
+          >
+            <h3 style={{ marginBottom: 12, fontSize: "18px", fontWeight: 700 }}>
+              자세 교정을 중단하시겠습니까?
+            </h3>
+            <p style={{ marginBottom: 20, fontSize: "15px", lineHeight: "1.4" }}>
+              중단하면 카메라가 종료되고,<br />
+              결과는 리포트 페이지에서 확인하실 수 있습니다.
+            </p>
+
+            <div style={{ display: "flex", justifyContent: "space-between" }}>
+              <button
+                onClick={() => setShowStopModal(false)}
+                style={{
+                  padding: "10px 20px",
+                  borderRadius: "10px",
+                  border: "1px solid #aaa",
+                  background: "#f5f5f5",
+                  cursor: "pointer",
+                  fontWeight: 600,
+                  width: "45%",
+                }}
+              >
+                아니오
+              </button>
+              <button
+                onClick={() => {
+                  setShowStopModal(false);
+                  setPhase("stopping"); // 처음 상태로 복귀
+
+                  setTimeout(() => {
+                    setPhase("idle");
+                  }, 300);
+                }}
+                style={{
+                  padding: "10px 20px",
+                  borderRadius: "10px",
+                  background: "#d9534f",
+                  color: "white",
+                  fontWeight: 600,
+                  border: "none",
+                  cursor: "pointer",
+                  width: "45%",
+                }}
+              >
+                예
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
     </div>
   );
 }

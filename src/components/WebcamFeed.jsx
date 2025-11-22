@@ -3,15 +3,22 @@ import Webcam from "react-webcam";
 import { Pose } from "@mediapipe/pose";
 import * as cam from "@mediapipe/camera_utils";
 
-export default function WebcamFeed({ onPoseDetected }) {
+export default function WebcamFeed({ onPoseDetected, stopSignal }) {
   const webcamRef = useRef(null);
   const cameraRef = useRef(null);
+  const poseRef = useRef(null);
 
   useEffect(() => {
+    if (stopSignal) {
+      if (cameraRef.current) cameraRef.current.stop();
+      return;
+    }
+
     const pose = new Pose({
       locateFile: (file) =>
         `https://cdn.jsdelivr.net/npm/@mediapipe/pose/${file}`, //미디어파이프 연결
     });
+    poseRef.current = pose;
 
     // 좌표에 smoothing 적용
     pose.setOptions({ modelComplexity: 0, smoothLandmarks: true });
@@ -25,17 +32,26 @@ export default function WebcamFeed({ onPoseDetected }) {
     });
 
     // 웹캠 연결 및 프레임 처리
-    if (webcamRef.current) {
+    if (webcamRef.current && webcamRef.current.video) {
       cameraRef.current = new cam.Camera(webcamRef.current.video, {
         onFrame: async () => {
-          await pose.send({ image: webcamRef.current.video });
+            await poseRef.current.send({ image: webcamRef.current.video });
+          
         },
         width: 640,
         height: 480,
       });
       cameraRef.current.start();
     }
-  }, []);
+
+    return () => {
+        if (cameraRef.current) {
+          try {
+            cameraRef.current.stop();
+          } catch (e) {}
+        }
+      };
+    }, [stopSignal]);
 
   return <Webcam ref={webcamRef} mirrored={true}
     style={{
