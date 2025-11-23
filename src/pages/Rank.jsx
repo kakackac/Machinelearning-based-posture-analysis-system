@@ -56,7 +56,6 @@ export default function RankPage() {
   const [totalTime, setTotalTime] = useState(0);
   const [consecutiveUse, setConsecutiveUse] = useState(0);
   const [totalPicture, setTotalPicture] = useState(0);
-  const [newAchievementItem, setNewAchievementItem] = useState(null);
   const [achievedList, setAchievedList] = useState([]);
   useEffect(() => {
     let mounted = true;
@@ -88,23 +87,7 @@ export default function RankPage() {
 
     // 달성한 업적만 필터
     const unlockedItems = allItems.filter((item) => item.achieved);
-
-    // "이번 렌더에서 새로 달성된 업적" 추출
-    const newlyUnlocked = unlockedItems.filter(
-      (item) => !achievedList.includes(item.title)
-    );
-
-    if (newlyUnlocked.length > 0) {
-      setNewAchievementItem(newlyUnlocked[0]); // ✅ 아이콘 포함 객체 저장
-
-      setTimeout(() => {
-        setNewAchievementItem(null);
-      }, 3000);
-    }
-
-    // 다음 비교를 위해 title 목록 저장
-    setAchievedList(unlockedItems.map((item) => item.title));
-  }, [totalTime, totalPicture, consecutiveUse]);
+  });
 
   const achievementCategories = [
     {
@@ -123,21 +106,21 @@ export default function RankPage() {
       achievements: [
         {
           icon: <img src={starIcon} alt="good5" className="badge-icon" />,
-          title: "좋은 자세 5분",
-          description: "5분 동안 좋은 자세 80점 이상 유지",
-          achieved: totalTime >= 300 ? true : false,
-        },
-        {
-          icon: <img src={starIcon} alt="good10" className="badge-icon" />,
           title: "좋은 자세 10분",
           description: "10분 동안 좋은 자세 80점 이상 유지",
           achieved: totalTime >= 600 ? true : false,
         },
         {
-          icon: <img src={starIcon} alt="good30" className="badge-icon" />,
+          icon: <img src={starIcon} alt="good10" className="badge-icon" />,
           title: "좋은 자세 30분",
           description: "30분 동안 좋은 자세 80점 이상 유지",
           achieved: totalTime >= 1800 ? true : false,
+        },
+        {
+          icon: <img src={starIcon} alt="good30" className="badge-icon" />,
+          title: "좋은 자세 1시간",
+          description: "1시간 동안 좋은 자세 80점 이상 유지",
+          achieved: totalTime >= 3600 ? true : false,
         },
         {
           icon: <img src={starIcon} alt="good3h" className="badge-icon" />,
@@ -290,15 +273,6 @@ export default function RankPage() {
             ))}
         </div>
       </section>
-      {newAchievementItem && (
-        <div className="achievement-popup">
-          <div className="popup-icon">{newAchievementItem.icon}</div>
-          <div className="popup-text">
-            <strong>{newAchievementItem.title}</strong> 업적 달성!
-            <div className="popup-desc">{newAchievementItem.description}</div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
