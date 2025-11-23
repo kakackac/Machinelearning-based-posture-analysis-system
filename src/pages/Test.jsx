@@ -219,6 +219,7 @@ export default function Test() {
         </div>
       )}
 
+      {/* 캘리브레이션 */}
       {phase === "calibrating" && (
         <div style={{ ...cardStyle, width: 680, paddingBottom: 24 }}>
           <div style={{
@@ -264,6 +265,7 @@ export default function Test() {
         </div>
       )}
 
+      {/* 자세교정 */}
       {phase === "running" && (
         <div style={{ ...cardStyle, width: 680, paddingBottom: 24 }}>
           <div style={{
@@ -364,20 +366,17 @@ export default function Test() {
               <button
                 onClick={() => {
                   setShowStopModal(false);
-
-                  // ★ 전체 상태 초기화 (중단 시 반드시 필요)
                   setAngles({ shoulder: null, eye: null });
                   setStableSeconds(0);
                   calibFramesRef.current = [];
                   bufferRef.current = [];
 
-                  // ★ 바로 idle로 전환 → stopSignal=true가 되는 구조
                   setPhase("idle");
                 }}
                 style={{
                   padding: "10px 20px",
                   borderRadius: "10px",
-                  background: "#d9534f",
+                  background: "#EE0000",
                   color: "white",
                   fontWeight: 600,
                   border: "none",

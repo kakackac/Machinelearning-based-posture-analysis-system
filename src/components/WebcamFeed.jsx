@@ -10,19 +10,18 @@ export default function WebcamFeed({ onPoseDetected, stopSignal }) {
 
   useEffect(() => {
     if (stopSignal) {
-      // ★ 카메라 종료
+      // 카메라 종료
       if (cameraRef.current) {
         try { cameraRef.current.stop(); } catch {}
-        cameraRef.current = null;     // ★ 초기화
+        cameraRef.current = null;
       }
 
-      // ★ Mediapipe 포즈 종료
       if (poseRef.current) {
         try { poseRef.current.close && poseRef.current.close(); } catch {}
-        poseRef.current = null;       // ★ 초기화
+        poseRef.current = null;
       }
 
-      return; // ★ 여기서 끝내야 다시 초기화 가능
+      return;
     }
 
     const pose = new Pose({
