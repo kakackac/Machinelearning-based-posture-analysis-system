@@ -3,19 +3,26 @@ import { Link } from "react-router-dom";
 import { supabase } from "../supabaseClient";
 import "./SessionResultList.css";
 import SessionScoreChart from "../components/SessionScoreChart";
+import { useAuth } from "../store/AuthContext";
 
 function SessionResultList() {
   const [sessions, setSessions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [sessionScores, setSessionScores] = useState([]);
+  const { user } = useAuth();
 
   useEffect(() => {
     async function fetchSessions() {
+      if (!user) {
+        setLoading(false);
+        return;
+      }
       try {
         const { data, error } = await supabase
           .from("sessions")
           .select("id, session_name, created_at, score")
+          .eq("user_id", user.id)
           .order("created_at", { ascending: false });
 
         if (error) {
@@ -23,7 +30,13 @@ function SessionResultList() {
         }
         setSessions(data);
         // Extract scores and names for the chart (latest 5 sessions)
-        const chartData = data.slice(0, 5).map(session => ({ score: session.score, name: session.session_name })).reverse();
+        const chartData = data
+          .slice(0, 5)
+          .map((session) => ({
+            score: session.score,
+            name: session.session_name,
+          }))
+          .reverse();
         setSessionScores(chartData);
       } catch (err) {
         setError(err.message);
@@ -33,7 +46,7 @@ function SessionResultList() {
     }
 
     fetchSessions();
-  }, []);
+  }, [user]);
 
   if (loading) {
     return <div className="session-list-container">Loading sessions...</div>;

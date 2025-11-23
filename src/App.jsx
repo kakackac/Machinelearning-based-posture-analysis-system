@@ -39,6 +39,14 @@ export default function App() {
           }
         />
         <Route
+          path="/test"
+          element={
+            <ProtectedRoute>
+              <Live />
+            </ProtectedRoute>
+          }
+        />
+        <Route
           path="/photo"
           element={
             <ProtectedRoute>

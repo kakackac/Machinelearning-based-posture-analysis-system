@@ -43,7 +43,7 @@ const LogoImage = styled.img`
 const LogoText = styled.span`
   font-size: 20px;
   font-weight: normal;
-  font-family: 'Juache', var(--font-main, 'Pretendard', sans-serif);
+  font-family: "Juache", var(--font-main, "Pretendard", sans-serif);
 `;
 
 const Nav = styled.nav`
@@ -157,4 +157,3 @@ export default function NavBar() {
     </Header>
   );
 }
-
