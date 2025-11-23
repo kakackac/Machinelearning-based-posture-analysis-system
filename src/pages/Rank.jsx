@@ -15,7 +15,6 @@ import chatIcon from "../assets/images/icon_1_2.png";
 import calendarIcon from "../assets/images/icon_1_1.png";
 import cameraIcon from "../assets/images/icon_1_0.png";
 
-
 async function getUserStats() {
   const {
     data: { user },
@@ -59,32 +58,53 @@ export default function RankPage() {
   const [totalPicture, setTotalPicture] = useState(0);
   const [newAchievementItem, setNewAchievementItem] = useState(null);
   const [achievedList, setAchievedList] = useState([]);
-;
+  useEffect(() => {
+    let mounted = true;
+
+    (async () => {
+      try {
+        const stats = await getUserStats(); // { total_good_time, total_picture_use, consecutive_visit }
+        console.log(stats);
+        if (!mounted) return;
+
+        setTotalTime(stats.total_good_time ?? 0);
+        setTotalPicture(stats.total_picture_use ?? 0);
+        setConsecutiveUse(stats.consecutive_visit ?? 0);
+      } catch (err) {
+        console.error("getUserStats 실패:", err);
+      }
+    })();
+
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   useEffect(() => {
-  // 모든 업적을 1차원 배열로 만들기
-  const allItems = achievementCategories.flatMap(group => group.achievements);
+    // 모든 업적을 1차원 배열로 만들기
+    const allItems = achievementCategories.flatMap(
+      (group) => group.achievements
+    );
 
-  // 달성한 업적만 필터
-  const unlockedItems = allItems.filter(item => item.achieved);
+    // 달성한 업적만 필터
+    const unlockedItems = allItems.filter((item) => item.achieved);
 
-  // "이번 렌더에서 새로 달성된 업적" 추출
-  const newlyUnlocked = unlockedItems.filter(
-    item => !achievedList.includes(item.title)
-  );
+    // "이번 렌더에서 새로 달성된 업적" 추출
+    const newlyUnlocked = unlockedItems.filter(
+      (item) => !achievedList.includes(item.title)
+    );
 
-  if (newlyUnlocked.length > 0) {
-    setNewAchievementItem(newlyUnlocked[0]);  // ✅ 아이콘 포함 객체 저장
+    if (newlyUnlocked.length > 0) {
+      setNewAchievementItem(newlyUnlocked[0]); // ✅ 아이콘 포함 객체 저장
 
-    setTimeout(() => {
-      setNewAchievementItem(null);
-    }, 3000);
-  }
+      setTimeout(() => {
+        setNewAchievementItem(null);
+      }, 3000);
+    }
 
-  // 다음 비교를 위해 title 목록 저장
-  setAchievedList(unlockedItems.map(item => item.title));
-}, [totalTime, totalPicture, consecutiveUse]);
-
+    // 다음 비교를 위해 title 목록 저장
+    setAchievedList(unlockedItems.map((item) => item.title));
+  }, [totalTime, totalPicture, consecutiveUse]);
 
   const achievementCategories = [
     {
@@ -248,36 +268,37 @@ export default function RankPage() {
 
       {/* ✅ 카테고리별 업적 */}
       <section className="achievements-section">
-      <h2>배지 달성 현황</h2>
-      <div className="achievements-grid">
-      {achievementCategories.flatMap(group => group.achievements).map((item, i) => (
-      <div
-        key={i}
-        className={`achievement-card ${item.achieved ? "achieved" : "locked"}`}
-      >
-      <div className="card-header">
-      <div className="card-icon">
-                  {item.achieved ? item.icon : <FaLock />}
-      </div>
-      <h4>{item.title}</h4>
-      </div>
-        <p className="card-description">{item.description}</p>
-      </div>
-    ))}
-  </div>
-</section>
-    {newAchievementItem && (
-  <div className="achievement-popup">
-    <div className="popup-icon">
-      {newAchievementItem.icon}
-    </div>
-    <div className="popup-text">
-      <strong>{newAchievementItem.title}</strong> 업적 달성!
-      <div className="popup-desc">{newAchievementItem.description}</div>
-    </div>
-  </div>
-)}
-
+        <h2>배지 달성 현황</h2>
+        <div className="achievements-grid">
+          {achievementCategories
+            .flatMap((group) => group.achievements)
+            .map((item, i) => (
+              <div
+                key={i}
+                className={`achievement-card ${
+                  item.achieved ? "achieved" : "locked"
+                }`}
+              >
+                <div className="card-header">
+                  <div className="card-icon">
+                    {item.achieved ? item.icon : <FaLock />}
+                  </div>
+                  <h4>{item.title}</h4>
+                </div>
+                <p className="card-description">{item.description}</p>
+              </div>
+            ))}
+        </div>
+      </section>
+      {newAchievementItem && (
+        <div className="achievement-popup">
+          <div className="popup-icon">{newAchievementItem.icon}</div>
+          <div className="popup-text">
+            <strong>{newAchievementItem.title}</strong> 업적 달성!
+            <div className="popup-desc">{newAchievementItem.description}</div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

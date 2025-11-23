@@ -28,14 +28,16 @@ export default function Test() {
   // x,y 좌표 추출
   const getXY = (flat, idx) => {
     const base = idx * 3;
-    const x = flat?.[base], y = flat?.[base + 1];
+    const x = flat?.[base],
+      y = flat?.[base + 1];
     return Number.isFinite(x) && Number.isFinite(y) ? { x, y } : null;
   };
 
   // 각도 계산
   const angleDeg = (p1, p2) => {
     if (!p1 || !p2) return null;
-    const dx = p2.x - p1.x, dy = p2.y - p1.y;
+    const dx = p2.x - p1.x,
+      dy = p2.y - p1.y;
     let a = (Math.atan2(dy, dx) * 180) / Math.PI;
     if (a < 0) a += 360;
     return a;
@@ -53,17 +55,25 @@ export default function Test() {
 
   // 키포인트 감지될 때마다 호출
   const handleCalibration = async (flat) => {
-    const L_SH = 11, R_SH = 12, L_EYE = 2, R_EYE = 5, L_EAR = 7, R_EAR = 8;
+    const L_SH = 11,
+      R_SH = 12,
+      L_EYE = 2,
+      R_EYE = 5,
+      L_EAR = 7,
+      R_EAR = 8;
 
     // 어깨: 왼 -> 오른
-    const lSh = getXY(flat, L_SH), rSh = getXY(flat, R_SH);
+    const lSh = getXY(flat, L_SH),
+      rSh = getXY(flat, R_SH);
     let shoulder = angleDeg(lSh, rSh);
 
     // 눈: 왼 -> 오른, 없으면 귀로 대체
-    let lEye = getXY(flat, L_EYE), rEye = getXY(flat, R_EYE);
+    let lEye = getXY(flat, L_EYE),
+      rEye = getXY(flat, R_EYE);
     let eye = angleDeg(lEye, rEye);
     if (eye === null) {
-      lEye = getXY(flat, L_EAR); rEye = getXY(flat, R_EAR);
+      lEye = getXY(flat, L_EAR);
+      rEye = getXY(flat, R_EAR);
       eye = angleDeg(lEye, rEye);
     }
 
@@ -150,7 +160,9 @@ export default function Test() {
       bufferRef.current.forEach((r) => {
         freq[r.label_code] = (freq[r.label_code] || 0) + 1;
       });
-      const smoothedCode = Object.entries(freq).sort((a, b) => b[1] - a[1])[0][0];
+      const smoothedCode = Object.entries(freq).sort(
+        (a, b) => b[1] - a[1]
+      )[0][0];
       const smoothedRes = bufferRef.current.find(
         (r) => String(r.label_code) === String(smoothedCode)
       );
@@ -187,12 +199,14 @@ export default function Test() {
 
   return (
     <div style={containerStyle}>
-      <h1 style={{
-        fontSize: "var(--font-size-xxl)",
-        marginBottom: "var(--gap-13xl)",
-        color: "var(--color-black)",
-        fontWeight: "bold",
-      }}>
+      <h1
+        style={{
+          fontSize: "var(--font-size-xxl)",
+          marginBottom: "var(--gap-13xl)",
+          color: "var(--color-black)",
+          fontWeight: "bold",
+        }}
+      >
         실시간 자세 교정
       </h1>
 
@@ -222,15 +236,20 @@ export default function Test() {
       {/* 캘리브레이션 */}
       {phase === "calibrating" && (
         <div style={{ ...cardStyle, width: 680, paddingBottom: 24 }}>
-          <div style={{
-            width: "640px",
-            height: "480px",
-            borderRadius: "var(--br-mini)",
-            overflow: "hidden",
-            marginBottom: "var(--gap-base)",
-            position: "relative",
-          }}>
-            <WebcamFeed onPoseDetected={handleKeypoints} stopSignal={!(phase === "calibrating" || phase === "running")} />
+          <div
+            style={{
+              width: "640px",
+              height: "480px",
+              borderRadius: "var(--br-mini)",
+              overflow: "hidden",
+              marginBottom: "var(--gap-base)",
+              position: "relative",
+            }}
+          >
+            <WebcamFeed
+              onPoseDetected={handleKeypoints}
+              stopSignal={!(phase === "calibrating" || phase === "running")}
+            />
 
             <img
               src={overlayImage}
@@ -244,10 +263,17 @@ export default function Test() {
                 objectFit: "contain",
                 opacity: 0.5,
                 zIndex: 10,
-              }} />
+              }}
+            />
           </div>
 
-          <h3 style={{ color: "var(--color-green-dark)", fontWeight: 700, marginBottom: 6 }}>
+          <h3
+            style={{
+              color: "var(--color-green-dark)",
+              fontWeight: 700,
+              marginBottom: 6,
+            }}
+          >
             캘리브레이션 중…
           </h3>
           <p style={{ fontSize: 16, margin: "6px 0" }}>
@@ -260,7 +286,9 @@ export default function Test() {
             안정 시간: {fmt(stableSeconds)}초
           </p>
           {calibMsg && (
-            <p style={{ marginTop: 10, color: "#1a7f37", fontWeight: "bold" }}>{calibMsg}</p>
+            <p style={{ marginTop: 10, color: "#1a7f37", fontWeight: "bold" }}>
+              {calibMsg}
+            </p>
           )}
         </div>
       )}
@@ -268,15 +296,20 @@ export default function Test() {
       {/* 자세교정 */}
       {phase === "running" && (
         <div style={{ ...cardStyle, width: 680, paddingBottom: 24 }}>
-          <div style={{
-            width: "640px",
-            height: "480px",
-            borderRadius: "var(--br-mini)",
-            overflow: "hidden",
-            marginBottom: "var(--gap-base)",
-            position: "relative"
-          }}>
-            <WebcamFeed onPoseDetected={handleKeypoints} stopSignal={!(phase === "calibrating" || phase === "running")} />
+          <div
+            style={{
+              width: "640px",
+              height: "480px",
+              borderRadius: "var(--br-mini)",
+              overflow: "hidden",
+              marginBottom: "var(--gap-base)",
+              position: "relative",
+            }}
+          >
+            <WebcamFeed
+              onPoseDetected={handleKeypoints}
+              stopSignal={!(phase === "calibrating" || phase === "running")}
+            />
 
             <img
               src={overlayImage}
@@ -290,14 +323,19 @@ export default function Test() {
                 objectFit: "contain",
                 opacity: 0.5,
                 zIndex: 10,
-              }} />
-            
+              }}
+            />
           </div>
-          <h2 style={{ fontSize: "var(--font-size-l)", color: "var(--color-green-dark)", fontWeight: 600 }}>
+          <h2
+            style={{
+              fontSize: "var(--font-size-l)",
+              color: "var(--color-green-dark)",
+              fontWeight: 600,
+            }}
+          >
             분석 결과: {posture}
           </h2>
 
-          
           <button
             onClick={() => setShowStopModal(true)}
             style={{
@@ -313,7 +351,6 @@ export default function Test() {
           >
             분석 중단
           </button>
-
         </div>
       )}
 
@@ -322,7 +359,10 @@ export default function Test() {
         <div
           style={{
             position: "fixed",
-            top: 0, left: 0, right: 0, bottom: 0,
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
             background: "rgba(0,0,0,0.5)",
             display: "flex",
             alignItems: "center",
@@ -343,8 +383,11 @@ export default function Test() {
             <h3 style={{ marginBottom: 12, fontSize: "18px", fontWeight: 700 }}>
               자세 교정을 중단하시겠습니까?
             </h3>
-            <p style={{ marginBottom: 20, fontSize: "15px", lineHeight: "1.4" }}>
-              중단하면 카메라가 종료되고,<br />
+            <p
+              style={{ marginBottom: 20, fontSize: "15px", lineHeight: "1.4" }}
+            >
+              중단하면 카메라가 종료되고,
+              <br />
               결과는 리포트 페이지에서 확인하실 수 있습니다.
             </p>
 
@@ -386,12 +429,10 @@ export default function Test() {
               >
                 예
               </button>
-
             </div>
           </div>
         </div>
       )}
-
     </div>
   );
 }
