@@ -38,12 +38,7 @@ export default function App() {
             </ProtectedRoute>
           }
         />
-        <Route
-          path="/test"
-          element={
-              <Live />
-          }
-        />
+        <Route path="/test" element={<Live />} />
         <Route
           path="/photo"
           element={
@@ -56,7 +51,7 @@ export default function App() {
           path="/report"
           element={
             <ProtectedRoute>
-              <Report />
+              <SessionResultList />
             </ProtectedRoute>
           }
         />

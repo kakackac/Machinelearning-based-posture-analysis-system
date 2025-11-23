@@ -138,7 +138,7 @@ export default function NavBar() {
         <StyledLink to="/photo" onClick={guard("/photo")}>
           사진 분석
         </StyledLink>
-        <StyledLink to="/report" onClick={guard("/report")}>
+        <StyledLink to="/session" onClick={guard("/session")}>
           리포트
         </StyledLink>
         <StyledLink to="/chatbot" onClick={guard("/chatbot")}>
