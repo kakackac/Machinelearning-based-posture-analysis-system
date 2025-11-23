@@ -19,7 +19,7 @@ export default function Login() {
     setError(null);
     setLoading(true);
     try {
-      const { data } = await login(email, password);
+      const data = await login(email, password);
       await checkConsecutiveVisitOnLogin(data.user.id);
       navigate(redirectTo, { replace: true });
     } catch (error) {

@@ -3,8 +3,20 @@ import WebcamFeed from "../components/WebcamFeed";
 import { predictPosture } from "../api";
 import { supabase } from "../supabase";
 import overlayImage from "../assets/images/overlay.png";
+import { useAuth } from "../store/AuthContext";
+import { useNavigate } from "react-router-dom";
 
 const CALIBRATE_URL = "http://localhost:8000/calibrate";
+
+const generateDefaultSessionName = () => {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  const hours = String(now.getHours()).padStart(2, "0");
+  const minutes = String(now.getMinutes()).padStart(2, "0");
+  return `${year}-${month}-${day} ${hours}:${minutes}`;
+};
 
 export default function Test() {
   const [phase, setPhase] = useState("idle");
@@ -16,10 +28,13 @@ export default function Test() {
   const [stableSeconds, setStableSeconds] = useState(0);
   const calibFramesRef = useRef([]);
   const MAX_CALIB_FRAMES = 120;
+  const { user } = useAuth();
+  const navigate = useNavigate();
 
   const [posture, setPosture] = useState("측정 중...");
   const bufferRef = useRef([]);
   const MAX_BUFFER = 5;
+  const [sessionPredictions, setSessionPredictions] = useState([]);
 
   // 소수점 첫째 자리 까지
   const fmt = (v) =>
@@ -51,6 +66,8 @@ export default function Test() {
     setStableSeconds(0);
     stableStartRef.current = null;
     calibFramesRef.current = [];
+    bufferRef.current = [];
+    setSessionPredictions([]);
   };
 
   // 키포인트 감지될 때마다 호출
@@ -139,12 +156,17 @@ export default function Test() {
       }
     }
   };
+  const lastPredictTimeRef = useRef(0);
 
   const handleKeypoints = async (flat) => {
     if (phase === "calibrating") return handleCalibration(flat);
     if (phase !== "running") return;
 
-    const start = performance.now();
+    const now = performance.now();
+    if (now - lastPredictTimeRef.current < 1000) {
+      return; // 아직 1초 안 지났으니 이번 프레임은 건너뜀
+    }
+    lastPredictTimeRef.current = now;
     try {
       // 서버에 자세 예측 요청
       const res = await predictPosture(flat);
@@ -169,8 +191,85 @@ export default function Test() {
 
       //결과 출력
       setPosture(`${smoothedRes.label_name} - ${smoothedRes.suggestion}`);
+      setSessionPredictions((prev) => [...prev, smoothedRes]);
     } catch {
       setPosture("에러 발생");
+    }
+  };
+
+  const handleStopAndSave = async () => {
+    setShowStopModal(false);
+
+    // 로그인 체크
+    if (!user) {
+      alert("로그인 후 이용해 주세요.");
+      setPhase("idle");
+      setSessionPredictions([]);
+      bufferRef.current = [];
+      return;
+    }
+
+    if (sessionPredictions.length === 0) {
+      alert("저장할 데이터가 없습니다.");
+      setPhase("idle");
+      setSessionPredictions([]);
+      bufferRef.current = [];
+      return;
+    }
+
+    try {
+      const totalFrames = sessionPredictions.length;
+      const GOOD_LABEL_CODE = 0; // 0번 라벨을 '바른 자세'라고 가정
+
+      const correctFrames = sessionPredictions.filter(
+        (p) => String(p.label_code) === String(GOOD_LABEL_CODE)
+      ).length;
+
+      const score =
+        totalFrames > 0 ? Math.round((correctFrames / totalFrames) * 100) : 0;
+
+      // 1) sessions 테이블에 세션 메타 저장
+      const { data: sessionData, error: sessionError } = await supabase
+        .from("sessions")
+        .insert({
+          duration_seconds: totalFrames,
+          session_name: generateDefaultSessionName(),
+          score,
+          user_id: user.id,
+        })
+        .select()
+        .single();
+
+      if (sessionError) throw sessionError;
+
+      const sessionId = sessionData.id;
+
+      // 2) predictions 테이블에 프레임별 기록 저장
+      const predictionRecords = sessionPredictions.map((p, index) => ({
+        session_id: sessionId,
+        timestamp_offset: index,
+        predicted_class: p.label_code,
+        confidence: p.confidence ?? null,
+        probabilities: p.probabilities ?? null,
+      }));
+
+      const { error: predictionsError } = await supabase
+        .from("predictions")
+        .insert(predictionRecords);
+
+      if (predictionsError) throw predictionsError;
+
+      // 3) 상태 초기화 + 리포트 페이지로 이동
+      setPhase("idle");
+      setSessionPredictions([]);
+      bufferRef.current = [];
+      navigate(`/session/${sessionId}`);
+    } catch (err) {
+      console.error("세션 저장 실패:", err);
+      alert("세션 저장에 실패했습니다: " + err.message);
+      setPhase("idle");
+      setSessionPredictions([]);
+      bufferRef.current = [];
     }
   };
 
@@ -250,21 +349,22 @@ export default function Test() {
               onPoseDetected={handleKeypoints}
               stopSignal={!(phase === "calibrating" || phase === "running")}
             />
-
-            <img
-              src={overlayImage}
-              alt="바른 자세 가이드라인"
-              style={{
-                position: "absolute",
-                top: 0,
-                left: 0,
-                width: "100%",
-                height: "100%",
-                objectFit: "contain",
-                opacity: 0.5,
-                zIndex: 10,
-              }}
-            />
+            {phase === "calibrating" && (
+              <img
+                src={overlayImage}
+                alt="바른 자세 가이드라인"
+                style={{
+                  position: "absolute",
+                  top: 0,
+                  left: 0,
+                  width: "100%",
+                  height: "100%",
+                  objectFit: "contain",
+                  opacity: 0.5,
+                  zIndex: 10,
+                }}
+              />
+            )}
           </div>
 
           <h3
@@ -310,21 +410,22 @@ export default function Test() {
               onPoseDetected={handleKeypoints}
               stopSignal={!(phase === "calibrating" || phase === "running")}
             />
-
-            <img
-              src={overlayImage}
-              alt="바른 자세 가이드라인"
-              style={{
-                position: "absolute",
-                top: 0,
-                left: 0,
-                width: "100%",
-                height: "100%",
-                objectFit: "contain",
-                opacity: 0.5,
-                zIndex: 10,
-              }}
-            />
+            {phase === "calibrating" && (
+              <img
+                src={overlayImage}
+                alt="바른 자세 가이드라인"
+                style={{
+                  position: "absolute",
+                  top: 0,
+                  left: 0,
+                  width: "100%",
+                  height: "100%",
+                  objectFit: "contain",
+                  opacity: 0.5,
+                  zIndex: 10,
+                }}
+              />
+            )}
           </div>
           <h2
             style={{
@@ -407,15 +508,7 @@ export default function Test() {
                 아니오
               </button>
               <button
-                onClick={() => {
-                  setShowStopModal(false);
-                  setAngles({ shoulder: null, eye: null });
-                  setStableSeconds(0);
-                  calibFramesRef.current = [];
-                  bufferRef.current = [];
-
-                  setPhase("idle");
-                }}
+                onClick={handleStopAndSave}
                 style={{
                   padding: "10px 20px",
                   borderRadius: "10px",
