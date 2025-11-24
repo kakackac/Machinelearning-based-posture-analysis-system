@@ -33,7 +33,7 @@ export default function Test() {
 
   const [posture, setPosture] = useState("측정 중...");
   const bufferRef = useRef([]);
-  const MAX_BUFFER = 5;
+  const MAX_BUFFER = 3;
   const [sessionPredictions, setSessionPredictions] = useState([]);
 
   // 소수점 첫째 자리 까지
@@ -219,7 +219,7 @@ export default function Test() {
 
     try {
       const totalFrames = sessionPredictions.length;
-      const GOOD_LABEL_CODE = 0; // 0번 라벨을 '바른 자세'라고 가정
+      const GOOD_LABEL_CODE = 0;
 
       const correctFrames = sessionPredictions.filter(
         (p) => String(p.label_code) === String(GOOD_LABEL_CODE)
