@@ -40,6 +40,7 @@ export default function PhotoManagement() {
         setPhotos([]);
         return;
       }
+      console.log("photo_prediction records:", records);
 
       // 3. 각 레코드의 image_path로 Signed URL 생성
       const mapped = await Promise.all(
@@ -48,7 +49,14 @@ export default function PhotoManagement() {
             .from("picture_pose")
             .createSignedUrl(rec.image_path, 60 * 60); // 1시간
 
-          if (urlErr) throw urlErr;
+          if (urlErr) {
+            console.warn(
+              "Signed URL 생성 실패, 레코드 스킵:",
+              rec.image_path,
+              urlErr
+            );
+            return null; // 이 레코드는 건너뛰기
+          }
 
           return {
             id: rec.id,
@@ -59,8 +67,8 @@ export default function PhotoManagement() {
           };
         })
       );
-
-      setPhotos(mapped);
+      const validPhotos = mapped.filter((p) => p !== null);
+      setPhotos(validPhotos);
     } catch (err) {
       console.error("데이터 로드 오류:", err);
       setError(err.message || "사진 목록을 로드하는 중 오류가 발생했습니다.");
@@ -159,10 +167,14 @@ export default function PhotoManagement() {
                   {formatDate(photo.created_at)}
                 </span>
                 <span className="photo-type">
-                  {/* 필요하면 result에서 요약 텍스트를 뽑아 넣으셔도 됩니다 */}
-                  {typeof photo.result === "string"
-                    ? photo.result
-                    : "분석 결과"}
+                  {(() => {
+                    try {
+                      const parsed = JSON.parse(photo.result);
+                      return parsed.label_name || "분석 결과";
+                    } catch {
+                      return "분석 결과";
+                    }
+                  })()}
                 </span>
               </div>
 
