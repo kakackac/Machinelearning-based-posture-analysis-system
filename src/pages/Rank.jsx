@@ -236,9 +236,8 @@ export default function RankPage() {
         <div className="banner-content">
           <h1>바른 자세, 게임처럼 즐겨보세요</h1>
           <ul>
-            <li>✓ 주간 챌린지 달성 시 칭호 해금</li>
+            <li>✓ 주간 챌린지 달성 시 배지 해금</li>
             <li>✓ 내 기록으로 레벨업 리포트 제공</li>
-            <li>✓ 삐뚤어지면 즉시 경고! 자세 게이지 -5</li>
           </ul>
           <button
             className="challenge-button"
