@@ -32,7 +32,7 @@ function createMainWindow() {
 // -----------------------------
 function createAnalysisWindow() {
   analysisWindow = new BrowserWindow({
-    show: true,
+    show: false,
     width: 400,
     height: 300,
     webPreferences: {
@@ -80,6 +80,14 @@ ipcMain.on("open-pip", (_, { deviceId }) => {
     mainWindow?.webContents.send("pip-closed");
   });
 });
+
+ipcMain.on("pip-close", () => {
+  if (pipWindow) {
+    pipWindow.close();       // ✔ pip 창 닫기
+  }
+  mainWindow?.show();         // ✔ 메인 창 다시 표시
+});
+
 
 // -----------------------------
 // 분석 시작/중단
