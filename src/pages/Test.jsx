@@ -31,10 +31,78 @@ export default function Test() {
   const { user } = useAuth();
   const navigate = useNavigate();
 
-  const [posture, setPosture] = useState("측정 중...");
+  const [posture, setPosture] = useState("");
   const bufferRef = useRef([]);
   const MAX_BUFFER = 3;
   const [sessionPredictions, setSessionPredictions] = useState([]);
+
+  const [pipOn, setPipOn] = useState(false);
+
+  // ⭐ analysis-window → React 포즈 keypoints 수신
+  useEffect(() => {
+    if (!window.electron) return;
+
+    window.electron.onAnalysisPosture(async ({ flat }) => {
+      console.log("🟩 [react] received flat from analysis:", flat);
+
+      try {
+        // 1) FastAPI 호출
+        const res = await predictPosture(flat);
+
+        console.log("🟩 [react] fastapi result:", res);
+
+
+        const text = `${res.label_name} - ${res.suggestion}`;
+
+        // 2) React 화면 업데이트
+        setPosture(text);
+        setSessionPredictions((prev) => [...prev, res]);
+
+        // 3) pip 창 갱신
+        window.electron.send("pip-update", { text });
+
+      } catch (err) {
+        console.error("FastAPI 예측 오류:", err);
+      }
+    });
+  }, []);
+
+
+  useEffect(() => {
+    if (!window.electron) return;
+
+    window.electron.on("pip-closed", () => {
+      setPipOn(false);
+
+      // 🔵 PIP 창이 닫히면 메인 창 다시 표시
+      window.electron.send("show-main");
+    });
+  }, []);
+
+
+
+
+  const openPipMode = () => {
+    navigator.mediaDevices.getUserMedia({ video: true }).then((stream) => {
+      const track = stream.getVideoTracks()[0];
+      const deviceId = track.getSettings().deviceId;
+
+      if (window.electron) {
+        // ① PIP 창 띄우기
+        window.electron.send("open-pip", { deviceId });
+
+        // ② 백그라운드 분석 창 시작
+        setTimeout(() => {
+          window.electron.send("analysis-start", { deviceId });
+        }, 300);
+
+      }
+
+      track.stop();
+    });
+  };
+
+
 
   // 소수점 첫째 자리 까지
   const fmt = (v) =>
@@ -159,6 +227,7 @@ export default function Test() {
   const lastPredictTimeRef = useRef(0);
 
   const handleKeypoints = async (flat) => {
+
     if (phase === "calibrating") return handleCalibration(flat);
     if (phase !== "running") return;
 
@@ -192,6 +261,15 @@ export default function Test() {
       //결과 출력
       setPosture(`${smoothedRes.label_name} - ${smoothedRes.suggestion}`);
       setSessionPredictions((prev) => [...prev, smoothedRes]);
+
+      // 🔥 PIP 모드로 텍스트 보내기
+      if (window.electron) {
+        window.electron.send("pip-update", {
+          text: `${smoothedRes.label_name} - ${smoothedRes.suggestion}`,
+        });
+      }
+
+
     } catch {
       setPosture("에러 발생");
     }
@@ -410,6 +488,7 @@ export default function Test() {
               onPoseDetected={handleKeypoints}
               stopSignal={!(phase === "calibrating" || phase === "running")}
             />
+
             {phase === "calibrating" && (
               <img
                 src={overlayImage}
@@ -427,6 +506,40 @@ export default function Test() {
               />
             )}
           </div>
+          <button
+              onClick={() => {
+                if (!pipOn) {
+                  // 🟢 PIP 실행 + 메인창 숨기기
+                  if (window.electron) window.electron.send("hide-main");
+
+                  openPipMode();
+                  setPipOn(true);
+                } else {
+                  // 🔴 PIP 종료 + 메인창 다시 표시
+                  if (window.electron) window.electron.send("pip-close");
+                  if (window.electron) window.electron.send("show-main");
+
+                  setPipOn(false);
+                }
+              }}
+            style={{
+              marginBottom: 10,
+              padding: "8px 14px",
+              borderRadius: "10px",
+              background: pipOn ? "#ff4949" : "#444",
+              color: "white",
+              fontWeight: 600,
+              border: "none",
+              cursor: "pointer",
+            }}
+          >
+            {pipOn ? "PIP 모드 종료" : "PIP 모드 실행"}
+          </button>
+
+
+
+
+
           <h2
             style={{
               fontSize: "var(--font-size-l)",

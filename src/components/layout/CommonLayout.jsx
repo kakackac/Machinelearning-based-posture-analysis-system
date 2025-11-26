@@ -1,6 +1,7 @@
-import { Outlet, useLocation } from "react-router-dom";
+import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import styled from "styled-components";
 import NavBar from "../NavBar";
+import { useEffect } from "react";
 
 const Main = styled.main`
   padding-top: var(--header-h);
@@ -21,6 +22,18 @@ const SiteFooter = styled.footer`
 export default function CommonLayout() {
   const { pathname } = useLocation();
   const hideFooter = pathname === "/";
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const handler = (e) => {
+      if (e.key === "posture_go_live") {
+        navigate("/live");  // 새로고침 없이 이동
+      }
+    };
+
+    window.addEventListener("storage", handler);
+    return () => window.removeEventListener("storage", handler);
+  }, [navigate]);
 
   return (
     <>
