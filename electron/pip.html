@@ -1,3 +1,5 @@
+<!-- pip 창 UI -->
+
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -7,12 +9,12 @@
   body {
     margin: 0;
     background: #181818;
-    color: #00ffae;
-    font-family: Arial, sans-serif;
+    color: white;
     height: 100vh;
     padding: 0;
     display: flex;
     flex-direction: column;
+    overflow: hidden;
   }
 
   #header {
@@ -28,6 +30,12 @@
     -webkit-app-region: drag;
   }
 
+  #header div {
+    margin-right: 12px;
+    display: flex;
+    gap: 6px;
+  }
+
   .btn {
     background: #333;
     color: white;
@@ -36,8 +44,20 @@
     border-radius: 6px;
     cursor: pointer;
     font-size: 13px;
-    margin-left: 6px;
     -webkit-app-region: no-drag;
+  }
+
+  #backBtn {
+    background: #a3abf2ff;
+    color: black;
+    font-weight: bold;
+  }
+
+  #closeBtn {
+    background: #ff3b3b;
+    color: white;
+    font-weight: bold;
+    margin-right: 4px;
   }
 
   #statusBox {
@@ -49,15 +69,19 @@
     font-weight: bold;
     text-align: center;
   }
+
+  .bad-posture {
+    background: #ff0000 !important;
+  }
 </style>
 </head>
 <body>
 
 <div id="header">
-  <span style="font-size:14px; opacity:0.8;">姿勢 상태</span>
+  <span style="font-size:14px; opacity:0.8;">pip 모드</span>
   <div>
-    <button class="btn" id="backBtn">돌아가기</button>
-    <button class="btn" id="closeBtn">X</button>
+    <button id="backBtn" class="btn">돌아가기</button>
+    <button id="closeBtn" class="btn">X</button>
   </div>
 </div>
 
@@ -66,17 +90,27 @@
 </div>
 
 <script>
-  console.log("🟥 window.electron =", window.electron);
+  // 자세교정 텍스트 업데이트
+window.electron.on("pip-text", (value) => {
+  const statusEl = document.getElementById("status");
+  statusEl.textContent = value;
 
-  // ✔ 텍스트 업데이트만 유지
-  window.electron.on("pip-text", (value) => {
-    console.log("🟧 [pip] text received:", value);
-    document.getElementById("status").textContent = value;
-  });
+  // 나쁜 자세 키워드 정의
+  const badWords = ["거북목", "기울어짐", "말린", "꺾인"];
 
-  // ✔ 카메라 스트림 관련 완전 삭제 (충돌 방지)
-  // window.electron.on("receive-stream", ...);
+  // value 안에 나쁜 자세 단어가 있는지 확인
+  const isBad = badWords.some(w => value.includes(w));
 
+  // 배경 변경
+  if (isBad) {
+    document.body.classList.add("bad-posture");
+  } else {
+    document.body.classList.remove("bad-posture");
+  }
+});
+
+
+  // 기존 화면으로 돌아가기
   document.getElementById("closeBtn").addEventListener("click", () => {
     window.electron.send("pip-close");
   });
