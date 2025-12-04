@@ -7,12 +7,12 @@ import { AuthProvider } from "./store/AuthContext";
 
 const root = ReactDOM.createRoot(document.getElementById("root"));
 root.render(
-  <React.StrictMode>
+<>
     <GlobalStyle />
     <AuthProvider>
       <BrowserRouter>
         <App />
       </BrowserRouter>
     </AuthProvider>
-  </React.StrictMode>
+</>
 );
